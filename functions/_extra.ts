@@ -170,7 +170,7 @@ const emailVerify: Micro = {
     const hasDmarc = dmarc.some((t) => /^v=DMARC1/i.test(t));
     const verdict = nullMx || (!hasMx && !a.length) ? "undeliverable" : disposable || near || !hasMx ? "risky" : "deliverable";
     return {
-      email, verdict, syntaxValid, hasMx, mx: mx.slice(0, 5), disposable, freeProvider, businessDomain: !freeProvider && !disposable, role,
+      email, verdict, syntaxValid, hasMx, mx: mx.slice(0, 5), disposable, freeProvider, businessDomain: !freeProvider && !disposable && !near && hasMx, role,
       suggestion: near ? `${local}@${near}` : null, spf, dmarc: hasDmarc, reasons,
       note: "No SMTP probe: a valid domain does not prove the mailbox exists.",
     };
