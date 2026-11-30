@@ -4,6 +4,7 @@
 // clone_ui also accepts a pack access key or a USDC tx hash.
 import { type Env, corsHeaders, validateTargetUrl, UpstreamError } from "./_shared";
 import { SERVICES } from "./_services";
+import { validatorFor } from "./_inputs";
 import { FREE_RUNNERS, FREE_PER_DAY, takeFreeCall, refundFreeCall } from "./_free";
 
 const PROTOCOL_VERSIONS = ["2025-11-25", "2025-06-18", "2025-03-26", "2024-11-05"];
@@ -62,8 +63,9 @@ async function callTool(env: Env, request: Request, tool: (typeof TOOLS)[0], arg
   const freeRun = FREE_RUNNERS.get(path);
   let freeLimitHit = false;
   if (freeRun && !paying) {
-    const url = validateTargetUrl(args.url);
-    if (!url) return { isError: true, content: [{ type: "text", text: "Valid public http(s) URL required in \"url\"" }] };
+    const v = validatorFor(SERVICES.find((x) => x.path === path) ?? {})(args);
+    if ("error" in v) return { isError: true, content: [{ type: "text", text: v.error }] };
+    const url = v.ok;
     const left = await takeFreeCall(env, request);
     if (left !== null) {
       try {

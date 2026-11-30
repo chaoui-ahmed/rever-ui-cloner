@@ -1,6 +1,6 @@
 # Rever
 
-> Rever is a pay-per-call toolbox of 40 website-intelligence endpoints for AI agents: give it a URL, get JSON back. Read pages as markdown or text, extract contacts, socials, metadata, sitemaps and structured data, audit SEO, AI-readiness, security headers, HTTPS and email security, look up DNS, WHOIS and Wayback history, detect tech stacks and trackers, check whether a crypto project's website looks legit, and turn a site's design into tokens, brand kits, screenshots or a prompt to rebuild its UI.
+> Rever is a pay-per-call toolbox of 44 website-intelligence endpoints for AI agents: give it a URL, get JSON back. Read pages as markdown or text, extract contacts, socials, metadata, sitemaps and structured data, audit SEO, AI-readiness, security headers, HTTPS and email security, look up DNS, WHOIS and Wayback history, detect tech stacks and trackers, check whether a crypto project's website looks legit, and turn a site's design into tokens, brand kits, screenshots or a prompt to rebuild its UI.
 
 No account needed. AI agents pay per request ($0.001 to $0.05) in USDC on Base with the standard x402 protocol: any x402 client (e.g. `@x402/fetch`, Coinbase AgentKit) pays automatically. People buy a pack of generations by card on the website.
 
@@ -9,65 +9,72 @@ No account needed. AI agents pay per request ($0.001 to $0.05) in USDC on Base w
 - Every endpoint: `POST` with JSON `{"url": "https://..."}` (some take an extra option, see the OpenAPI spec). Response: JSON.
 - Most answer in 1-3 s. You are only charged when the call succeeds.
 
-## Services (40, all paid per call with x402)
+## Services (44, all paid per call with x402)
 
 ### Read a page
 
-- `/api/page-markdown` ($0.003): Convert any web page into clean Markdown for LLMs
-- `/api/page-text` ($0.002): Get the plain visible text of a web page (no HTML, scripts or styles), whitespace-normalized, with title and word count
-- `/api/meta` ($0.002): Get a page's metadata
-- `/api/links` ($0.002): List every link on a web page with its anchor text, split into internal and external, with nofollow flags and the external domains linked to
-- `/api/images` ($0.002): List the images on a web page with absolute URL, alt text, declared width/height and lazy-loading, plus counts of images missing alt text (accessibility/SEO)
-- `/api/headings` ($0.001): Get the heading outline of a web page (H1-H6 in document order) with counts per level and structure warnings (no H1, several H1s, skipped levels)
-- `/api/structured-data` ($0.003): Extract all structured data from a web page
-- `/api/og-image` ($0.001): Get the social preview image of a page (what shows when a link is shared)
-- `/api/favicon` ($0.001): Get the best favicon/icon for a website
-- `/api/forms` ($0.002): List the forms on a web page
-- `/api/feeds` ($0.003): Find a website's RSS/Atom feeds (declared links and common paths like /feed and /rss.xml) and return the latest items from the first one
-- `/api/key-pages` ($0.002): Find the important pages of a website from its home page links
-- `/api/language` ($0.001): Detect a web page's language
-- `/api/text-stats` ($0.002): Text statistics for a web page's visible content
+- `/api/page-markdown` ($0.003): Use when an agent needs to read a web page as clean text for an LLM (no HTML, nav or ads)
+- `/api/page-text` ($0.002): Use when an agent needs the plain visible text of a page
+- `/api/meta` ($0.002): Use when an agent needs a page's title, description, social preview and canonical URL in one cheap call
+- `/api/links` ($0.002): Use when an agent needs every link on a page, internal vs external
+- `/api/images` ($0.002): Use when an agent needs every image on a page, or images missing alt text
+- `/api/headings` ($0.001): Use when an agent needs a page's outline (H1-H6) to understand or audit its structure
+- `/api/structured-data` ($0.003): Use when an agent needs a page's schema.org data (products, prices, events, FAQs, organization)
+- `/api/og-image` ($0.001): Use when an agent needs the preview image shown when a link is shared
+- `/api/favicon` ($0.001): Use when an agent needs a website's icon to display next to a link or company
+- `/api/forms` ($0.002): Use when an agent must fill or analyze the forms on a page (login, signup, contact)
+- `/api/feeds` ($0.003): Use when an agent wants to follow a site's news or blog posts (RSS/Atom)
+- `/api/key-pages` ($0.002): Use when an agent needs to jump straight to a site's pricing, contact, careers, docs or login page
+- `/api/language` ($0.001): Use when an agent needs to know which language a page is in, or its other language versions
+- `/api/text-stats` ($0.002): Use when an agent needs word count, reading time, readability or top keywords of a page
 
 ### Companies and leads
 
-- `/api/company-info` ($0.005): Company profile from its website in one call
-- `/api/contacts` ($0.003): Extract contact details from a web page
-- `/api/social-links` ($0.002): Find a website's social media profiles
-- `/api/tech-stack` ($0.005): Detect the technologies behind a website
-- `/api/trackers` ($0.003): Detect analytics, ad and tracking scripts on a web page (Google Analytics/Tag Manager, Meta Pixel, TikTok, LinkedIn, Hotjar, Clarity, Segment, Mixpanel, HubSpot, Plausible...), cookie-consent tools and all third-party script domains
+- `/api/company-info` ($0.005): Use when an agent needs a company profile from its website in one call (name, logo, contacts, socials, key pages)
+- `/api/contacts` ($0.003): Use when an agent needs to reach a company
+- `/api/social-links` ($0.002): Use when an agent needs a company's X, LinkedIn, Instagram, GitHub, Discord or Telegram accounts
+- `/api/tech-stack` ($0.005): Use when an agent needs to know what a website is built with (framework, CMS, analytics, payments, hosting) for sales, research or security
+- `/api/trackers` ($0.003): Use when an agent audits privacy
 
 ### SEO and site audits
 
-- `/api/seo-audit` ($0.005): Quick on-page SEO audit with a 0-100 score
-- `/api/ai-readiness` ($0.003): How readable is a website for AI agents? Checks llms.txt and llms-full.txt, AI crawler rules in robots.txt, sitemap, JSON-LD, whether content renders without JavaScript, OpenAPI, MCP and x402 manifests, with a 0-100 score and fixes
-- `/api/broken-links` ($0.005): Check the links on a web page for broken ones
-- `/api/sitemap` ($0.003): Get every URL a website lists in its XML sitemaps
-- `/api/robots` ($0.002): Read and parse a website's robots.txt
-- `/api/page-weight` ($0.002): Page performance basics without a browser
-- `/api/redirects` ($0.002): Trace a URL's full redirect chain hop by hop (up to 10)
+- `/api/seo-audit` ($0.005): Use when an agent needs a quick SEO score of a page with the fixes to make
+- `/api/ai-readiness` ($0.003): Use when an agent checks how easily AI agents and LLM crawlers can read a website
+- `/api/broken-links` ($0.005): Use when an agent audits a page for dead links (404s, timeouts)
+- `/api/sitemap` ($0.003): Use when an agent needs the list of all pages on a website before crawling it
+- `/api/robots` ($0.002): Use when an agent must know if it is allowed to crawl a site, or which AI bots a site blocks
+- `/api/page-weight` ($0.002): Use when an agent needs page speed basics without a browser (TTFB, size, scripts, CDN)
+- `/api/redirects` ($0.002): Use when an agent needs to know where a link really ends up (unshorten, trace redirects)
 
 ### Security, domain and network
 
-- `/api/security-headers` ($0.002): Grade a website's HTTP security headers (A-F)
-- `/api/https-check` ($0.002): Check a site's HTTPS setup
-- `/api/dns` ($0.002): DNS lookup for a website's domain
-- `/api/email-security` ($0.003): Check a domain's email setup and spoofing protection
-- `/api/domain-whois` ($0.003): Domain registration data via RDAP (modern WHOIS)
-- `/api/wayback` ($0.002): Internet Archive history of a website
-- `/api/headers` ($0.001): Get the raw HTTP response headers of any URL, with status code, final URL after redirects and response time
-- `/api/status` ($0.001): Is this website up? Returns up/down, HTTP status, response time in ms, final URL and content type
+- `/api/security-headers` ($0.002): Use when an agent audits a website's security setup or compares vendors' security
+- `/api/https-check` ($0.002): Use when an agent checks if a site's HTTPS is set up correctly (redirects, HSTS, mixed content)
+- `/api/dns` ($0.002): Use when an agent needs a domain's DNS records (A, MX, NS, TXT...)
+- `/api/email-security` ($0.003): Use when an agent checks if a domain can be spoofed by email or which email provider a company uses
+- `/api/domain-whois` ($0.003): Use when an agent needs who registered a domain, when, and when it expires (trust and fraud checks)
+- `/api/wayback` ($0.002): Use when an agent needs to know how long a website has existed (Internet Archive history)
+- `/api/headers` ($0.001): Use when an agent debugs a URL and needs its raw HTTP headers
+- `/api/status` ($0.001): Use when an agent needs to know if a website is up right now (cheapest uptime check)
 
 ### Crypto
 
-- `/api/token-check` ($0.02): Is this token safe to buy? 0-100 safety score and verdict for any token (Ethereum, Base, BSC, Arbitrum, Polygon, Optimism, Avalanche, Solana)
-- `/api/crypto-site-check` ($0.02): Due-diligence check of a crypto project's website before you buy or interact
+- `/api/token-check` ($0.01): Use when a trading agent is about to buy a token and must know if it is a honeypot, rug or scam
+- `/api/wallet-risk` ($0.005): Use when an agent is about to send funds to, receive from, or trade with a crypto address and needs to know if it is risky
+- `/api/crypto-site-check` ($0.01): Use when an agent is about to trust, buy into or connect a wallet to a crypto project and wants to know if its website looks legit
+
+### Verify and screen
+
+- `/api/url-safety` ($0.005): Use when an agent is about to open, click, summarize or share a link and needs to know if it is phishing, a scam or malware bait
+- `/api/email-verify` ($0.002): Use when an agent collects, cleans or sends to an email address and needs to know if it can receive mail
+- `/api/phone-validate` ($0.002): Use when an agent needs to check, normalize or format a phone number before saving, calling or texting it
 
 ### Design and visuals
 
-- `/api/generate-prompt` ($0.05): Turn any public website URL into a detailed prompt (layout, components, colors, typography, spacing) for recreating its UI with a code model such as Lovable, v0, Claude or Cursor
-- `/api/design-tokens` ($0.02): Extract a website's design tokens as JSON
-- `/api/brand-kit` ($0.01): Get a website's brand kit in one call
-- `/api/screenshot` ($0.01): Screenshot any public web page
+- `/api/generate-prompt` ($0.05): Use when an agent must rebuild, clone or copy the look of an existing website in Lovable, v0, Bolt, Cursor or Claude
+- `/api/design-tokens` ($0.02): Use when an agent needs a site's exact colors, fonts, spacing and radii to match or reuse its design
+- `/api/brand-kit` ($0.01): Use when an agent needs a company's logo, brand colors and fonts for a document, deck or design
+- `/api/screenshot` ($0.01): Use when an agent needs to see what a web page looks like (full-page image)
 
 ## API
 

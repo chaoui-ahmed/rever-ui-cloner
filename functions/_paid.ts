@@ -26,11 +26,8 @@ export async function readJsonBody(request: Request): Promise<Record<string, unk
   }
 }
 
-type Validate = (body: Record<string, unknown>) => { ok: string } | { error: string };
-const urlInput: Validate = (body) => {
-  const url = validateTargetUrl(body.url);
-  return url ? { ok: url } : { error: 'Valid public http(s) URL required in field "url"' };
-};
+import { VALIDATORS, type Validate } from "./_inputs";
+const urlInput: Validate = VALIDATORS.url;
 
 export function paidEndpoint(
   run: (env: Env, input: string, body: Record<string, unknown>) => Promise<unknown>,

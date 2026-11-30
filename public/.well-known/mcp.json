@@ -1,7 +1,7 @@
 {
   "name": "rever-ui-cloner",
   "title": "Rever",
-  "description": "41 website-intelligence tools for agents. 20 free calls/day on most tools, then $0.001 to $0.05 per call (x402, USDC on Base): page to markdown, contacts, socials, SEO and security audits, DNS, WHOIS, tech stack, crypto project trust check, design tokens, screenshots, UI-recreation prompts.",
+  "description": "45 website-intelligence tools for agents. 20 free calls/day on most tools, then $0.001 to $0.05 per call (x402, USDC on Base): page to markdown, contacts, socials, SEO and security audits, DNS, WHOIS, tech stack, crypto project trust check, design tokens, screenshots, UI-recreation prompts.",
   "version": "4.0.0",
   "repository": "https://github.com/chaoui-ahmed/rever-ui-cloner",
   "documentation": "https://www.aypiai.online/llms-full.txt",
@@ -27,7 +27,7 @@
     },
     {
       "name": "clone_ui",
-      "description": "Turn any public website URL into a detailed prompt (layout, components, colors, typography, spacing) for recreating its UI with a code model such as Lovable, v0, Claude or Cursor ($0.05)",
+      "description": "Use when an agent must rebuild, clone or copy the look of an existing website in Lovable, v0, Bolt, Cursor or Claude ($0.05)",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -43,7 +43,7 @@
     },
     {
       "name": "design_tokens",
-      "description": "Extract a website's design tokens as JSON ($0.02)",
+      "description": "Use when an agent needs a site's exact colors, fonts, spacing and radii to match or reuse its design ($0.02)",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -59,7 +59,7 @@
     },
     {
       "name": "screenshot",
-      "description": "Screenshot any public web page ($0.01)",
+      "description": "Use when an agent needs to see what a web page looks like (full-page image) ($0.01)",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -87,7 +87,7 @@
     },
     {
       "name": "tech_stack",
-      "description": "Detect the technologies behind a website ($0.005)",
+      "description": "Use when an agent needs to know what a website is built with (framework, CMS, analytics, payments, hosting) for sales, research or security ($0.005)",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -103,7 +103,7 @@
     },
     {
       "name": "brand_kit",
-      "description": "Get a website's brand kit in one call ($0.01)",
+      "description": "Use when an agent needs a company's logo, brand colors and fonts for a document, deck or design ($0.01)",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -119,7 +119,7 @@
     },
     {
       "name": "page_markdown",
-      "description": "Convert any web page into clean Markdown for LLMs ($0.003)",
+      "description": "Use when an agent needs to read a web page as clean text for an LLM (no HTML, nav or ads) ($0.003)",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -139,7 +139,7 @@
     },
     {
       "name": "meta",
-      "description": "Get a page's metadata ($0.002)",
+      "description": "Use when an agent needs a page's title, description, social preview and canonical URL in one cheap call ($0.002)",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -155,7 +155,7 @@
     },
     {
       "name": "contacts",
-      "description": "Extract contact details from a web page ($0.003)",
+      "description": "Use when an agent needs to reach a company ($0.003)",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -171,7 +171,7 @@
     },
     {
       "name": "social_links",
-      "description": "Find a website's social media profiles ($0.002)",
+      "description": "Use when an agent needs a company's X, LinkedIn, Instagram, GitHub, Discord or Telegram accounts ($0.002)",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -187,7 +187,7 @@
     },
     {
       "name": "links",
-      "description": "List every link on a web page with its anchor text, split into internal and external, with nofollow flags and the external domains linked to ($0.002)",
+      "description": "Use when an agent needs every link on a page, internal vs external ($0.002)",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -203,7 +203,7 @@
     },
     {
       "name": "broken_links",
-      "description": "Check the links on a web page for broken ones ($0.005)",
+      "description": "Use when an agent audits a page for dead links (404s, timeouts) ($0.005)",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -223,7 +223,7 @@
     },
     {
       "name": "sitemap",
-      "description": "Get every URL a website lists in its XML sitemaps ($0.003)",
+      "description": "Use when an agent needs the list of all pages on a website before crawling it ($0.003)",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -243,7 +243,7 @@
     },
     {
       "name": "robots",
-      "description": "Read and parse a website's robots.txt ($0.002)",
+      "description": "Use when an agent must know if it is allowed to crawl a site, or which AI bots a site blocks ($0.002)",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -259,7 +259,7 @@
     },
     {
       "name": "security_headers",
-      "description": "Grade a website's HTTP security headers (A-F) ($0.002)",
+      "description": "Use when an agent audits a website's security setup or compares vendors' security ($0.002)",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -275,7 +275,7 @@
     },
     {
       "name": "https_check",
-      "description": "Check a site's HTTPS setup ($0.002)",
+      "description": "Use when an agent checks if a site's HTTPS is set up correctly (redirects, HSTS, mixed content) ($0.002)",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -291,7 +291,7 @@
     },
     {
       "name": "redirects",
-      "description": "Trace a URL's full redirect chain hop by hop (up to 10) ($0.002)",
+      "description": "Use when an agent needs to know where a link really ends up (unshorten, trace redirects) ($0.002)",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -307,7 +307,7 @@
     },
     {
       "name": "headers",
-      "description": "Get the raw HTTP response headers of any URL, with status code, final URL after redirects and response time ($0.001)",
+      "description": "Use when an agent debugs a URL and needs its raw HTTP headers ($0.001)",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -323,7 +323,7 @@
     },
     {
       "name": "status",
-      "description": "Is this website up? Returns up/down, HTTP status, response time in ms, final URL and content type ($0.001)",
+      "description": "Use when an agent needs to know if a website is up right now (cheapest uptime check) ($0.001)",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -339,7 +339,7 @@
     },
     {
       "name": "language",
-      "description": "Detect a web page's language ($0.001)",
+      "description": "Use when an agent needs to know which language a page is in, or its other language versions ($0.001)",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -355,7 +355,7 @@
     },
     {
       "name": "text_stats",
-      "description": "Text statistics for a web page's visible content ($0.002)",
+      "description": "Use when an agent needs word count, reading time, readability or top keywords of a page ($0.002)",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -371,7 +371,7 @@
     },
     {
       "name": "structured_data",
-      "description": "Extract all structured data from a web page ($0.003)",
+      "description": "Use when an agent needs a page's schema.org data (products, prices, events, FAQs, organization) ($0.003)",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -387,7 +387,7 @@
     },
     {
       "name": "og_image",
-      "description": "Get the social preview image of a page (what shows when a link is shared) ($0.001)",
+      "description": "Use when an agent needs the preview image shown when a link is shared ($0.001)",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -403,7 +403,7 @@
     },
     {
       "name": "feeds",
-      "description": "Find a website's RSS/Atom feeds (declared links and common paths like /feed and /rss.xml) and return the latest items from the first one ($0.003)",
+      "description": "Use when an agent wants to follow a site's news or blog posts (RSS/Atom) ($0.003)",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -423,7 +423,7 @@
     },
     {
       "name": "images",
-      "description": "List the images on a web page with absolute URL, alt text, declared width/height and lazy-loading, plus counts of images missing alt text (accessibility/SEO) ($0.002)",
+      "description": "Use when an agent needs every image on a page, or images missing alt text ($0.002)",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -439,7 +439,7 @@
     },
     {
       "name": "headings",
-      "description": "Get the heading outline of a web page (H1-H6 in document order) with counts per level and structure warnings (no H1, several H1s, skipped levels) ($0.001)",
+      "description": "Use when an agent needs a page's outline (H1-H6) to understand or audit its structure ($0.001)",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -455,7 +455,7 @@
     },
     {
       "name": "seo_audit",
-      "description": "Quick on-page SEO audit with a 0-100 score ($0.005)",
+      "description": "Use when an agent needs a quick SEO score of a page with the fixes to make ($0.005)",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -471,7 +471,7 @@
     },
     {
       "name": "favicon",
-      "description": "Get the best favicon/icon for a website ($0.001)",
+      "description": "Use when an agent needs a website's icon to display next to a link or company ($0.001)",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -487,7 +487,7 @@
     },
     {
       "name": "dns",
-      "description": "DNS lookup for a website's domain ($0.002)",
+      "description": "Use when an agent needs a domain's DNS records (A, MX, NS, TXT...) ($0.002)",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -503,7 +503,7 @@
     },
     {
       "name": "email_security",
-      "description": "Check a domain's email setup and spoofing protection ($0.003)",
+      "description": "Use when an agent checks if a domain can be spoofed by email or which email provider a company uses ($0.003)",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -519,7 +519,7 @@
     },
     {
       "name": "domain_whois",
-      "description": "Domain registration data via RDAP (modern WHOIS) ($0.003)",
+      "description": "Use when an agent needs who registered a domain, when, and when it expires (trust and fraud checks) ($0.003)",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -535,7 +535,7 @@
     },
     {
       "name": "ai_readiness",
-      "description": "How readable is a website for AI agents? Checks llms.txt and llms-full.txt, AI crawler rules in robots.txt, sitemap, JSON-LD, whether content renders without JavaScript, OpenAPI, MCP and x402 manifests, with a 0-100 score and fixes ($0.003)",
+      "description": "Use when an agent checks how easily AI agents and LLM crawlers can read a website ($0.003)",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -551,7 +551,7 @@
     },
     {
       "name": "page_text",
-      "description": "Get the plain visible text of a web page (no HTML, scripts or styles), whitespace-normalized, with title and word count ($0.002)",
+      "description": "Use when an agent needs the plain visible text of a page ($0.002)",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -571,7 +571,7 @@
     },
     {
       "name": "forms",
-      "description": "List the forms on a web page ($0.002)",
+      "description": "Use when an agent must fill or analyze the forms on a page (login, signup, contact) ($0.002)",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -587,7 +587,7 @@
     },
     {
       "name": "trackers",
-      "description": "Detect analytics, ad and tracking scripts on a web page (Google Analytics/Tag Manager, Meta Pixel, TikTok, LinkedIn, Hotjar, Clarity, Segment, Mixpanel, HubSpot, Plausible...), cookie-consent tools and all third-party script domains ($0.003)",
+      "description": "Use when an agent audits privacy ($0.003)",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -603,7 +603,7 @@
     },
     {
       "name": "company_info",
-      "description": "Company profile from its website in one call ($0.005)",
+      "description": "Use when an agent needs a company profile from its website in one call (name, logo, contacts, socials, key pages) ($0.005)",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -619,7 +619,7 @@
     },
     {
       "name": "key_pages",
-      "description": "Find the important pages of a website from its home page links ($0.002)",
+      "description": "Use when an agent needs to jump straight to a site's pricing, contact, careers, docs or login page ($0.002)",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -635,7 +635,7 @@
     },
     {
       "name": "page_weight",
-      "description": "Page performance basics without a browser ($0.002)",
+      "description": "Use when an agent needs page speed basics without a browser (TTFB, size, scripts, CDN) ($0.002)",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -651,7 +651,7 @@
     },
     {
       "name": "wayback",
-      "description": "Internet Archive history of a website ($0.002)",
+      "description": "Use when an agent needs to know how long a website has existed (Internet Archive history) ($0.002)",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -667,7 +667,7 @@
     },
     {
       "name": "crypto_site_check",
-      "description": "Due-diligence check of a crypto project's website before you buy or interact ($0.02)",
+      "description": "Use when an agent is about to trust, buy into or connect a wallet to a crypto project and wants to know if its website looks legit ($0.01)",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -687,7 +687,7 @@
     },
     {
       "name": "token_check",
-      "description": "Is this token safe to buy? 0-100 safety score and verdict for any token (Ethereum, Base, BSC, Arbitrum, Polygon, Optimism, Avalanche, Solana) ($0.02)",
+      "description": "Use when a trading agent is about to buy a token and must know if it is a honeypot, rug or scam ($0.01)",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -698,6 +698,78 @@
           "chain": {
             "type": "string",
             "description": "Optional: ethereum, base, bsc, arbitrum, polygon, optimism, avalanche or solana. Auto-detected if omitted."
+          }
+        },
+        "required": [
+          "address"
+        ]
+      }
+    },
+    {
+      "name": "url_safety",
+      "description": "Use when an agent is about to open, click, summarize or share a link and needs to know if it is phishing, a scam or malware bait ($0.005)",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "url": {
+            "type": "string",
+            "description": "Link to check (http/https)"
+          }
+        },
+        "required": [
+          "url"
+        ]
+      }
+    },
+    {
+      "name": "email_verify",
+      "description": "Use when an agent collects, cleans or sends to an email address and needs to know if it can receive mail ($0.002)",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string",
+            "description": "Email address to verify"
+          }
+        },
+        "required": [
+          "email"
+        ]
+      }
+    },
+    {
+      "name": "phone_validate",
+      "description": "Use when an agent needs to check, normalize or format a phone number before saving, calling or texting it ($0.002)",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "phone": {
+            "type": "string",
+            "description": "Phone number in any format"
+          },
+          "country": {
+            "type": "string",
+            "description": "Optional ISO 3166 country code for national-format numbers (e.g. US, FR, IE)"
+          }
+        },
+        "required": [
+          "phone"
+        ]
+      }
+    },
+    {
+      "name": "wallet_risk",
+      "description": "Use when an agent is about to send funds to, receive from, or trade with a crypto address and needs to know if it is risky ($0.005)",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "address": {
+            "type": "string",
+            "description": "EVM address (0x...)"
+          },
+          "chain": {
+            "type": "string",
+            "description": "Optional: ethereum (default), base, bsc, arbitrum, polygon, optimism, avalanche"
           }
         },
         "required": [

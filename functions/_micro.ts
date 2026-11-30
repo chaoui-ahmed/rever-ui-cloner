@@ -15,7 +15,7 @@ export type MicroDef = {
   outputExample: Record<string, unknown>;
   outputSchema: Record<string, unknown>;
   /** Body field validated instead of "url" (default url). */
-  inputKey?: "address";
+  inputKey?: import("./_inputs").InputKey;
 };
 type Run = (env: Env, url: string, body: Record<string, unknown>) => Promise<unknown>;
 export type Micro = { def: MicroDef; run: Run };
@@ -39,9 +39,9 @@ async function tryText(url: string, max = 500_000): Promise<{ status: number; te
   }
 }
 
-type Page = { url: string; finalUrl: string; status: number; headers: Headers; html: string; root: HTMLElement; ms: number; bytes: number };
+export type Page = { url: string; finalUrl: string; status: number; headers: Headers; html: string; root: HTMLElement; ms: number; bytes: number };
 
-async function page(url: string): Promise<Page> {
+export async function page(url: string): Promise<Page> {
   const t0 = Date.now();
   let res: Response;
   try {
@@ -58,7 +58,7 @@ async function page(url: string): Promise<Page> {
   return { url, finalUrl: res.url || url, status: res.status, headers: res.headers, html, root: parse(html, { comment: false }), ms, bytes: raw.length };
 }
 
-function visibleText(root: HTMLElement) {
+export function visibleText(root: HTMLElement) {
   const clone = parse(root.toString());
   clone.querySelectorAll("script, style, noscript, template, svg").forEach((e) => e.remove());
   return (clone.querySelector("body") ?? clone).text.replace(/\s+/g, " ").trim();
@@ -81,12 +81,12 @@ async function pool<I, O>(items: I[], n: number, fn: (i: I) => Promise<O>): Prom
 }
 
 const MULTI_TLD = /\.(co|com|org|net|gov|ac|edu|ltd|plc|me|ne|or)\.[a-z]{2}$/i;
-function registrableDomain(host: string) {
+export function registrableDomain(host: string) {
   const parts = host.replace(/^www\./, "").split(".");
   return parts.slice(MULTI_TLD.test(host) ? -3 : -2).join(".");
 }
 
-async function doh(name: string, type: string): Promise<string[]> {
+export async function doh(name: string, type: string): Promise<string[]> {
   try {
     const r = await fetch(`https://cloudflare-dns.com/dns-query?name=${encodeURIComponent(name)}&type=${type}`, { headers: { Accept: "application/dns-json" }, signal: AbortSignal.timeout(5000) });
     const d = (await r.json()) as { Answer?: { type: number; data: string }[] };
@@ -111,7 +111,7 @@ async function rdapServers(tld: string): Promise<string[]> {
   return [...(base ? [base.replace(/\/?$/, "/")] : []), "https://rdap.org/"];
 }
 
-async function rdap(domain: string) {
+export async function rdap(domain: string) {
   const tld = domain.split(".").pop() ?? "";
   for (const base of await rdapServers(tld)) {
     try {
@@ -137,7 +137,7 @@ async function rdap(domain: string) {
   return null;
 }
 
-async function wayback(host: string) {
+export async function wayback(host: string) {
   const snap = async (ts?: string) => {
     try {
       const r = await fetch(`https://archive.org/wayback/available?url=${encodeURIComponent(host)}${ts ? `&timestamp=${ts}` : ""}`, { headers: { "User-Agent": UA }, signal: AbortSignal.timeout(8000) });

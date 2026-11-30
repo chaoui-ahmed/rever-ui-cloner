@@ -28,7 +28,7 @@ Same request shape: POST JSON `{"url": "https://..."}`. Example output shown for
 
 ### POST /api/design-tokens ($0.02)
 
-Extract a website's design tokens as JSON: color palette with roles (hex), fonts and type scale, spacing, border radii, shadows, light/dark mode, and a ready-to-use Tailwind theme extension. Takes 5-20 s.
+Use when an agent needs a site's exact colors, fonts, spacing and radii to match or reuse its design. Extract a website's design tokens as JSON: color palette with roles (hex), fonts and type scale, spacing, border radii, shadows, light/dark mode, and a ready-to-use Tailwind theme extension. Takes 5-20 s.
 
 Input: `{"url":"https://linear.app"}`
 
@@ -36,7 +36,7 @@ Output: `{"url":"https://linear.app/","tokens":{"colors":[{"hex":"#08090A","role
 
 ### POST /api/screenshot ($0.01)
 
-Screenshot any public web page. Returns a JPEG (base64 data URL plus a hosted URL). Options: width (320-2560, default 1280), height (300-8000, default 900), fullPage (boolean). Takes 3-15 s.
+Use when an agent needs to see what a web page looks like (full-page image). Screenshot any public web page. Returns a JPEG (base64 data URL plus a hosted URL). Options: width (320-2560, default 1280), height (300-8000, default 900), fullPage (boolean). Takes 3-15 s.
 
 Input: `{"url":"https://example.com","width":1280,"fullPage":false}`
 
@@ -44,7 +44,7 @@ Output: `{"url":"https://example.com/","image":"data:image/jpeg;base64,...","ima
 
 ### POST /api/tech-stack ($0.005)
 
-Detect the technologies behind a website: framework (Next.js, Nuxt, Astro, React...), site builder (Webflow, Framer, Lovable, Shopify, WordPress...), hosting/CDN (Vercel, Netlify, Cloudflare...), CSS (Tailwind, Bootstrap), analytics, payments, auth and support tools, with evidence. Fast (1-3 s).
+Use when an agent needs to know what a website is built with (framework, CMS, analytics, payments, hosting) for sales, research or security. Detect the technologies behind a website: framework (Next.js, Nuxt, Astro, React...), site builder (Webflow, Framer, Lovable, Shopify, WordPress...), hosting/CDN (Vercel, Netlify, Cloudflare...), CSS (Tailwind, Bootstrap), analytics, payments, auth and support tools, with evidence. Fast (1-3 s).
 
 Input: `{"url":"https://vercel.com"}`
 
@@ -52,7 +52,7 @@ Output: `{"url":"https://vercel.com/","title":"Vercel","technologies":[{"name":"
 
 ### POST /api/brand-kit ($0.01)
 
-Get a website's brand kit in one call: the site's own logo (URL plus inline SVG when available, not customer logos), favicon, theme color, color palette ranked by usage, brand CSS variables and fonts, read from its HTML and stylesheets. Fast (1-4 s).
+Use when an agent needs a company's logo, brand colors and fonts for a document, deck or design. Get a website's brand kit in one call: the site's own logo (URL plus inline SVG when available, not customer logos), favicon, theme color, color palette ranked by usage, brand CSS variables and fonts, read from its HTML and stylesheets. Fast (1-4 s).
 
 Input: `{"url":"https://stripe.com"}`
 
@@ -60,7 +60,7 @@ Output: `{"url":"https://stripe.com/","name":"Stripe","logo":"https://.../favico
 
 ### POST /api/page-markdown ($0.003)
 
-Convert any web page into clean Markdown for LLMs: main content only (no nav, footer, scripts, cookie banners), with headings, lists, links, images, tables and code blocks preserved. Optional maxChars (1,000-200,000, default 50,000). Fast (1-3 s).
+Use when an agent needs to read a web page as clean text for an LLM (no HTML, nav or ads). Convert any web page into clean Markdown for LLMs: main content only (no nav, footer, scripts, cookie banners), with headings, lists, links, images, tables and code blocks preserved. Optional maxChars (1,000-200,000, default 50,000). Fast (1-3 s).
 
 Input: `{"url":"https://en.wikipedia.org/wiki/HTTP_402","maxChars":20000}`
 
@@ -68,7 +68,7 @@ Output: `{"url":"https://example.com/","title":"Example Domain","markdown":"# Ex
 
 ### POST /api/meta ($0.002)
 
-Get a page's metadata: title, description, canonical URL, language, Open Graph and Twitter card (including preview image), icons, RSS feeds, JSON-LD types, H1s, link and word counts. Fast (under 2 s).
+Use when an agent needs a page's title, description, social preview and canonical URL in one cheap call. Get a page's metadata: title, description, canonical URL, language, Open Graph and Twitter card (including preview image), icons, RSS feeds, JSON-LD types, H1s, link and word counts. Fast (under 2 s).
 
 Input: `{"url":"https://vercel.com"}`
 
@@ -76,7 +76,7 @@ Output: `{"url":"https://vercel.com/","title":"Vercel","description":"...","open
 
 ### POST /api/contacts ($0.003)
 
-Extract contact details from a web page: email addresses (including mailto links and [at]-obfuscated ones), phone numbers (tel links and visible numbers) and postal addresses from structured data. Fast (1-3 s).
+Use when an agent needs to reach a company: emails, phone numbers and address from its website. Extract contact details from a web page: email addresses (including mailto links and [at]-obfuscated ones), phone numbers (tel links and visible numbers) and postal addresses from structured data. Fast (1-3 s).
 
 Input: `{"url":"https://stripe.com"}`
 
@@ -84,7 +84,7 @@ Output: `{"url":"https://example.com/","emails":["hello@example.com"],"phones":[
 
 ### POST /api/social-links ($0.002)
 
-Find a website's social media profiles: X/Twitter, LinkedIn, Facebook, Instagram, YouTube, TikTok, GitHub, Discord, Telegram, Medium, Reddit, Threads, Bluesky, Farcaster and more, from its links. Fast (1-3 s).
+Use when an agent needs a company's X, LinkedIn, Instagram, GitHub, Discord or Telegram accounts. Find a website's social media profiles: X/Twitter, LinkedIn, Facebook, Instagram, YouTube, TikTok, GitHub, Discord, Telegram, Medium, Reddit, Threads, Bluesky, Farcaster and more, from its links. Fast (1-3 s).
 
 Input: `{"url":"https://stripe.com"}`
 
@@ -92,7 +92,7 @@ Output: `{"url":"https://stripe.com/","profiles":{"x":["https://twitter.com/stri
 
 ### POST /api/links ($0.002)
 
-List every link on a web page with its anchor text, split into internal and external, with nofollow flags and the external domains linked to. Up to 500 links. Fast (1-3 s).
+Use when an agent needs every link on a page, internal vs external. List every link on a web page with its anchor text, split into internal and external, with nofollow flags and the external domains linked to. Up to 500 links. Fast (1-3 s).
 
 Input: `{"url":"https://stripe.com"}`
 
@@ -100,7 +100,7 @@ Output: `{"url":"https://example.com/","internal":[{"href":"https://example.com/
 
 ### POST /api/broken-links ($0.005)
 
-Check the links on a web page for broken ones: requests up to 40 unique links in parallel and reports each status code, broken links (4xx/5xx/unreachable) and redirects. Takes 2-10 s.
+Use when an agent audits a page for dead links (404s, timeouts). Check the links on a web page for broken ones: requests up to 40 unique links in parallel and reports each status code, broken links (4xx/5xx/unreachable) and redirects. Takes 2-10 s.
 
 Input: `{"url":"https://stripe.com"}`
 
@@ -108,7 +108,7 @@ Output: `{"url":"https://example.com/","checked":12,"broken":[{"href":"https://e
 
 ### POST /api/sitemap ($0.003)
 
-Get every URL a website lists in its XML sitemaps: finds sitemaps via robots.txt and common paths, follows sitemap indexes (up to 5 children) and returns URLs with lastmod dates. Optional limit (default 1000, max 5000). Takes 1-6 s.
+Use when an agent needs the list of all pages on a website before crawling it. Get every URL a website lists in its XML sitemaps: finds sitemaps via robots.txt and common paths, follows sitemap indexes (up to 5 children) and returns URLs with lastmod dates. Optional limit (default 1000, max 5000). Takes 1-6 s.
 
 Input: `{"url":"https://stripe.com"}`
 
@@ -116,7 +116,7 @@ Output: `{"url":"https://example.com/","sitemaps":["https://example.com/sitemap.
 
 ### POST /api/robots ($0.002)
 
-Read and parse a website's robots.txt: user-agent groups with allow/disallow rules, declared sitemaps, and which AI crawlers (GPTBot, ClaudeBot, PerplexityBot, Google-Extended, CCBot...) are blocked from the whole site. Fast (under 2 s).
+Use when an agent must know if it is allowed to crawl a site, or which AI bots a site blocks. Read and parse a website's robots.txt: user-agent groups with allow/disallow rules, declared sitemaps, and which AI crawlers (GPTBot, ClaudeBot, PerplexityBot, Google-Extended, CCBot...) are blocked from the whole site. Fast (under 2 s).
 
 Input: `{"url":"https://stripe.com"}`
 
@@ -124,7 +124,7 @@ Output: `{"url":"https://example.com/","exists":true,"sitemaps":["https://exampl
 
 ### POST /api/security-headers ($0.002)
 
-Grade a website's HTTP security headers (A-F): HSTS, Content-Security-Policy, X-Frame-Options, X-Content-Type-Options, Referrer-Policy, Permissions-Policy, COOP, plus leaked server/version headers, with a fix hint for each missing one. Fast (under 2 s).
+Use when an agent audits a website's security setup or compares vendors' security. Grade a website's HTTP security headers (A-F): HSTS, Content-Security-Policy, X-Frame-Options, X-Content-Type-Options, Referrer-Policy, Permissions-Policy, COOP, plus leaked server/version headers, with a fix hint for each missing one. Fast (under 2 s).
 
 Input: `{"url":"https://stripe.com"}`
 
@@ -132,7 +132,7 @@ Output: `{"url":"https://example.com/","grade":"C","score":57,"missing":["conten
 
 ### POST /api/https-check ($0.002)
 
-Check a site's HTTPS setup: whether http:// redirects to https://, HSTS and preload readiness, final URL, and mixed content (insecure http:// scripts, styles, images or iframes on the https page). Fast (1-3 s).
+Use when an agent checks if a site's HTTPS is set up correctly (redirects, HSTS, mixed content). Check a site's HTTPS setup: whether http:// redirects to https://, HSTS and preload readiness, final URL, and mixed content (insecure http:// scripts, styles, images or iframes on the https page). Fast (1-3 s).
 
 Input: `{"url":"https://stripe.com"}`
 
@@ -140,7 +140,7 @@ Output: `{"url":"https://example.com/","httpRedirectsToHttps":true,"hsts":"max-a
 
 ### POST /api/redirects ($0.002)
 
-Trace a URL's full redirect chain hop by hop (up to 10): status code, Location and server for each hop, final URL, and loop detection. Useful for link unshortening and SEO migrations. Fast (1-3 s).
+Use when an agent needs to know where a link really ends up (unshorten, trace redirects). Trace a URL's full redirect chain hop by hop (up to 10): status code, Location and server for each hop, final URL, and loop detection. Useful for link unshortening and SEO migrations. Fast (1-3 s).
 
 Input: `{"url":"https://stripe.com"}`
 
@@ -148,7 +148,7 @@ Output: `{"url":"http://stripe.com","hops":[{"url":"http://stripe.com/","status"
 
 ### POST /api/headers ($0.001)
 
-Get the raw HTTP response headers of any URL, with status code, final URL after redirects and response time. Fast (under 2 s).
+Use when an agent debugs a URL and needs its raw HTTP headers. Get the raw HTTP response headers of any URL, with status code, final URL after redirects and response time. Fast (under 2 s).
 
 Input: `{"url":"https://stripe.com"}`
 
@@ -156,7 +156,7 @@ Output: `{"url":"https://example.com/","status":200,"ms":120,"headers":{"content
 
 ### POST /api/status ($0.001)
 
-Is this website up? Returns up/down, HTTP status, response time in ms, final URL and content type. Cheapest uptime check for agents. Fast (under 2 s).
+Use when an agent needs to know if a website is up right now (cheapest uptime check). Is this website up? Returns up/down, HTTP status, response time in ms, final URL and content type. Cheapest uptime check for agents. Fast (under 2 s).
 
 Input: `{"url":"https://stripe.com"}`
 
@@ -164,7 +164,7 @@ Output: `{"url":"https://example.com/","up":true,"status":200,"ms":98,"finalUrl"
 
 ### POST /api/language ($0.001)
 
-Detect a web page's language: html lang attribute, Content-Language header, og:locale, hreflang alternates (other language versions) and a guess from the visible text. Fast (1-3 s).
+Use when an agent needs to know which language a page is in, or its other language versions. Detect a web page's language: html lang attribute, Content-Language header, og:locale, hreflang alternates (other language versions) and a guess from the visible text. Fast (1-3 s).
 
 Input: `{"url":"https://stripe.com"}`
 
@@ -172,7 +172,7 @@ Output: `{"url":"https://example.com/","declared":"en","detected":"en","hreflang
 
 ### POST /api/text-stats ($0.002)
 
-Text statistics for a web page's visible content: word, sentence and paragraph counts, reading time, Flesch reading-ease score and top keywords (stop words removed). Fast (1-3 s).
+Use when an agent needs word count, reading time, readability or top keywords of a page. Text statistics for a web page's visible content: word, sentence and paragraph counts, reading time, Flesch reading-ease score and top keywords (stop words removed). Fast (1-3 s).
 
 Input: `{"url":"https://stripe.com"}`
 
@@ -180,7 +180,7 @@ Output: `{"url":"https://example.com/","words":830,"sentences":41,"readingTimeMi
 
 ### POST /api/structured-data ($0.003)
 
-Extract all structured data from a web page: every JSON-LD block parsed (Organization, Product, Article, FAQ, Breadcrumb, Event...), microdata item types and RDFa types. Fast (1-3 s).
+Use when an agent needs a page's schema.org data (products, prices, events, FAQs, organization). Extract all structured data from a web page: every JSON-LD block parsed (Organization, Product, Article, FAQ, Breadcrumb, Event...), microdata item types and RDFa types. Fast (1-3 s).
 
 Input: `{"url":"https://stripe.com"}`
 
@@ -188,7 +188,7 @@ Output: `{"url":"https://example.com/","types":["Organization","WebSite"],"jsonL
 
 ### POST /api/og-image ($0.001)
 
-Get the social preview image of a page (what shows when a link is shared): og:image and twitter:image with declared size and alt text, or the first large page image as a fallback. Fast (under 2 s).
+Use when an agent needs the preview image shown when a link is shared. Get the social preview image of a page (what shows when a link is shared): og:image and twitter:image with declared size and alt text, or the first large page image as a fallback. Fast (under 2 s).
 
 Input: `{"url":"https://stripe.com"}`
 
@@ -196,7 +196,7 @@ Output: `{"url":"https://stripe.com/","image":"https://images.stripeassets.com/.
 
 ### POST /api/feeds ($0.003)
 
-Find a website's RSS/Atom feeds (declared links and common paths like /feed and /rss.xml) and return the latest items from the first one: title, link, date, summary. Takes 1-5 s.
+Use when an agent wants to follow a site's news or blog posts (RSS/Atom). Find a website's RSS/Atom feeds (declared links and common paths like /feed and /rss.xml) and return the latest items from the first one: title, link, date, summary. Takes 1-5 s.
 
 Input: `{"url":"https://stripe.com"}`
 
@@ -204,7 +204,7 @@ Output: `{"url":"https://example.com/","feeds":["https://example.com/feed.xml"],
 
 ### POST /api/images ($0.002)
 
-List the images on a web page with absolute URL, alt text, declared width/height and lazy-loading, plus counts of images missing alt text (accessibility/SEO). Up to 300 images. Fast (1-3 s).
+Use when an agent needs every image on a page, or images missing alt text. List the images on a web page with absolute URL, alt text, declared width/height and lazy-loading, plus counts of images missing alt text (accessibility/SEO). Up to 300 images. Fast (1-3 s).
 
 Input: `{"url":"https://stripe.com"}`
 
@@ -212,7 +212,7 @@ Output: `{"url":"https://example.com/","count":14,"missingAlt":3,"images":[{"src
 
 ### POST /api/headings ($0.001)
 
-Get the heading outline of a web page (H1-H6 in document order) with counts per level and structure warnings (no H1, several H1s, skipped levels). Fast (under 2 s).
+Use when an agent needs a page's outline (H1-H6) to understand or audit its structure. Get the heading outline of a web page (H1-H6 in document order) with counts per level and structure warnings (no H1, several H1s, skipped levels). Fast (under 2 s).
 
 Input: `{"url":"https://stripe.com"}`
 
@@ -220,7 +220,7 @@ Output: `{"url":"https://example.com/","outline":[{"level":1,"text":"Example Dom
 
 ### POST /api/seo-audit ($0.005)
 
-Quick on-page SEO audit with a 0-100 score: title and meta description length, H1, canonical, lang, viewport, noindex, Open Graph, image alt text, structured data, HTTPS, robots.txt and sitemap, with a fix for each failed check. Takes 2-5 s.
+Use when an agent needs a quick SEO score of a page with the fixes to make. Quick on-page SEO audit with a 0-100 score: title and meta description length, H1, canonical, lang, viewport, noindex, Open Graph, image alt text, structured data, HTTPS, robots.txt and sitemap, with a fix for each failed check. Takes 2-5 s.
 
 Input: `{"url":"https://stripe.com"}`
 
@@ -228,7 +228,7 @@ Output: `{"url":"https://example.com/","score":72,"grade":"C","failed":[{"check"
 
 ### POST /api/favicon ($0.001)
 
-Get the best favicon/icon for a website: the largest declared icon (apple-touch-icon, SVG, sized PNGs), all candidates with sizes, and whether /favicon.ico exists. Fast (under 2 s).
+Use when an agent needs a website's icon to display next to a link or company. Get the best favicon/icon for a website: the largest declared icon (apple-touch-icon, SVG, sized PNGs), all candidates with sizes, and whether /favicon.ico exists. Fast (under 2 s).
 
 Input: `{"url":"https://stripe.com"}`
 
@@ -236,7 +236,7 @@ Output: `{"url":"https://stripe.com/","best":"https://stripe.com/apple-touch-ico
 
 ### POST /api/dns ($0.002)
 
-DNS lookup for a website's domain: A, AAAA, CNAME, MX, NS, TXT and CAA records, via Cloudflare DNS-over-HTTPS. Pass a URL or bare hostname. Fast (under 2 s).
+Use when an agent needs a domain's DNS records (A, MX, NS, TXT...). DNS lookup for a website's domain: A, AAAA, CNAME, MX, NS, TXT and CAA records, via Cloudflare DNS-over-HTTPS. Pass a URL or bare hostname. Fast (under 2 s).
 
 Input: `{"url":"https://stripe.com"}`
 
@@ -244,7 +244,7 @@ Output: `{"host":"stripe.com","A":["1.2.3.4"],"MX":["10 aspmx.l.google.com."],"N
 
 ### POST /api/email-security ($0.003)
 
-Check a domain's email setup and spoofing protection: MX records and email provider (Google Workspace, Microsoft 365, Zoho...), SPF, DMARC policy and common DKIM selectors, with a 0-100 score. Fast (1-3 s).
+Use when an agent checks if a domain can be spoofed by email or which email provider a company uses. Check a domain's email setup and spoofing protection: MX records and email provider (Google Workspace, Microsoft 365, Zoho...), SPF, DMARC policy and common DKIM selectors, with a 0-100 score. Fast (1-3 s).
 
 Input: `{"url":"https://stripe.com"}`
 
@@ -252,7 +252,7 @@ Output: `{"domain":"stripe.com","provider":"Google Workspace","spf":"v=spf1 incl
 
 ### POST /api/domain-whois ($0.003)
 
-Domain registration data via RDAP (modern WHOIS): registrar, creation, update and expiry dates, domain age in days, status flags and nameservers. Useful for trust and fraud checks. Takes 1-4 s.
+Use when an agent needs who registered a domain, when, and when it expires (trust and fraud checks). Domain registration data via RDAP (modern WHOIS): registrar, creation, update and expiry dates, domain age in days, status flags and nameservers. Useful for trust and fraud checks. Takes 1-4 s.
 
 Input: `{"url":"https://stripe.com"}`
 
@@ -260,7 +260,7 @@ Output: `{"domain":"stripe.com","registrar":"SafeNames Ltd.","created":"1995-09-
 
 ### POST /api/ai-readiness ($0.003)
 
-How readable is a website for AI agents? Checks llms.txt and llms-full.txt, AI crawler rules in robots.txt, sitemap, JSON-LD, whether content renders without JavaScript, OpenAPI, MCP and x402 manifests, with a 0-100 score and fixes. Takes 2-5 s.
+Use when an agent checks how easily AI agents and LLM crawlers can read a website. How readable is a website for AI agents? Checks llms.txt and llms-full.txt, AI crawler rules in robots.txt, sitemap, JSON-LD, whether content renders without JavaScript, OpenAPI, MCP and x402 manifests, with a 0-100 score and fixes. Takes 2-5 s.
 
 Input: `{"url":"https://stripe.com"}`
 
@@ -268,7 +268,7 @@ Output: `{"url":"https://example.com/","score":45,"grade":"D","llmsTxt":false,"a
 
 ### POST /api/page-text ($0.002)
 
-Get the plain visible text of a web page (no HTML, scripts or styles), whitespace-normalized, with title and word count. Optional maxChars (1,000-200,000, default 50,000). Fast (1-3 s).
+Use when an agent needs the plain visible text of a page. Get the plain visible text of a web page (no HTML, scripts or styles), whitespace-normalized, with title and word count. Optional maxChars (1,000-200,000, default 50,000). Fast (1-3 s).
 
 Input: `{"url":"https://stripe.com"}`
 
@@ -276,7 +276,7 @@ Output: `{"url":"https://example.com/","title":"Example Domain","text":"Example 
 
 ### POST /api/forms ($0.002)
 
-List the forms on a web page: action URL, method, fields (name, type, label, required) and a guess of each form's purpose (login, signup, newsletter, search, contact, payment). Fast (1-3 s).
+Use when an agent must fill or analyze the forms on a page (login, signup, contact). List the forms on a web page: action URL, method, fields (name, type, label, required) and a guess of each form's purpose (login, signup, newsletter, search, contact, payment). Fast (1-3 s).
 
 Input: `{"url":"https://stripe.com"}`
 
@@ -284,7 +284,7 @@ Output: `{"url":"https://example.com/","forms":[{"purpose":"newsletter","action"
 
 ### POST /api/trackers ($0.003)
 
-Detect analytics, ad and tracking scripts on a web page (Google Analytics/Tag Manager, Meta Pixel, TikTok, LinkedIn, Hotjar, Clarity, Segment, Mixpanel, HubSpot, Plausible...), cookie-consent tools and all third-party script domains. Fast (1-3 s).
+Use when an agent audits privacy: analytics, ad pixels and cookie banners on a site. Detect analytics, ad and tracking scripts on a web page (Google Analytics/Tag Manager, Meta Pixel, TikTok, LinkedIn, Hotjar, Clarity, Segment, Mixpanel, HubSpot, Plausible...), cookie-consent tools and all third-party script domains. Fast (1-3 s).
 
 Input: `{"url":"https://stripe.com"}`
 
@@ -292,7 +292,7 @@ Output: `{"url":"https://example.com/","trackers":[{"name":"Google Tag Manager",
 
 ### POST /api/company-info ($0.005)
 
-Company profile from its website in one call: name, description, logo, founding date, address, phones, emails, social profiles and links to about/contact/careers/pricing pages, from structured data and the page. Takes 1-4 s.
+Use when an agent needs a company profile from its website in one call (name, logo, contacts, socials, key pages). Company profile from its website in one call: name, description, logo, founding date, address, phones, emails, social profiles and links to about/contact/careers/pricing pages, from structured data and the page. Takes 1-4 s.
 
 Input: `{"url":"https://stripe.com"}`
 
@@ -300,7 +300,7 @@ Output: `{"url":"https://stripe.com/","name":"Stripe","description":"Financial i
 
 ### POST /api/key-pages ($0.002)
 
-Find the important pages of a website from its home page links: about, contact, pricing, careers, blog, docs, login, signup, team, privacy and terms. Saves agents from crawling. Fast (1-3 s).
+Use when an agent needs to jump straight to a site's pricing, contact, careers, docs or login page. Find the important pages of a website from its home page links: about, contact, pricing, careers, blog, docs, login, signup, team, privacy and terms. Saves agents from crawling. Fast (1-3 s).
 
 Input: `{"url":"https://stripe.com"}`
 
@@ -308,7 +308,7 @@ Output: `{"url":"https://stripe.com/","pages":{"pricing":"https://stripe.com/pri
 
 ### POST /api/page-weight ($0.002)
 
-Page performance basics without a browser: time to first byte, HTML size, compression, caching headers, CDN, and counts of scripts, stylesheets, images, fonts and iframes, with inline script/style size. Fast (1-3 s).
+Use when an agent needs page speed basics without a browser (TTFB, size, scripts, CDN). Page performance basics without a browser: time to first byte, HTML size, compression, caching headers, CDN, and counts of scripts, stylesheets, images, fonts and iframes, with inline script/style size. Fast (1-3 s).
 
 Input: `{"url":"https://stripe.com"}`
 
@@ -316,27 +316,59 @@ Output: `{"url":"https://example.com/","ttfbMs":110,"htmlKb":48.2,"compression":
 
 ### POST /api/wayback ($0.002)
 
-Internet Archive history of a website: first and latest Wayback Machine snapshot (date and link) and how long the site has existed online. Useful for trust checks and research. Takes 1-5 s.
+Use when an agent needs to know how long a website has existed (Internet Archive history). Internet Archive history of a website: first and latest Wayback Machine snapshot (date and link) and how long the site has existed online. Useful for trust checks and research. Takes 1-5 s.
 
 Input: `{"url":"https://stripe.com"}`
 
 Output: `{"host":"stripe.com","first":{"date":"2010-09-29","url":"https://web.archive.org/web/20100929.../stripe.com"},"last":{"date":"2026-11-19","url":"https://web.archive.org/web/..."},"ageDays":5895}`
 
-### POST /api/crypto-site-check ($0.02)
+### POST /api/crypto-site-check ($0.01)
 
-Due-diligence check of a crypto project's website before you buy or interact: domain age (RDAP) and first archive date, HTTPS/security, socials (X, Telegram, Discord, GitHub), docs/whitepaper, team page, audit firms mentioned, contract addresses on the page (optionally verifies yours), scam phrases and wallet-drainer signals (seed-phrase inputs), template/free-hosting signs. Returns a 0-100 trust score, red and green flags. Heuristics, not financial advice. Takes 3-8 s.
+Use when an agent is about to trust, buy into or connect a wallet to a crypto project and wants to know if its website looks legit. Due-diligence check of a crypto project's website before you buy or interact: domain age (RDAP) and first archive date, HTTPS/security, socials (X, Telegram, Discord, GitHub), docs/whitepaper, team page, audit firms mentioned, contract addresses on the page (optionally verifies yours), scam phrases and wallet-drainer
 
 Input: `{"url":"https://uniswap.org","contract":"0x1f9840a85d5af5bf1d1762f925bdaddc4201f984"}`
 
 Output: `{"url":"https://uniswap.org/","score":86,"verdict":"low risk signals","domainAgeDays":2400,"firstArchived":"2018-11-02","socials":{"x":["https://x.com/Uniswap"],"github":["https://github.com/Uniswap"]},"auditsMentioned":["openzeppelin"],"contractsOnPage":[],"contractListed":null,"redFlags":[],"greenFlags":["Domain older than 1 year","GitHub linked"]}`
 
-### POST /api/token-check ($0.02)
+### POST /api/token-check ($0.01)
 
-Is this token safe to buy? 0-100 safety score and verdict for any token (Ethereum, Base, BSC, Arbitrum, Polygon, Optimism, Avalanche, Solana): honeypot test, buy/sell tax, mint/pause/blacklist/owner powers, verified source, liquidity and LP lock, holder concentration, pair age, plus a check of the project website. Chain auto-detected. Public on-chain data, not financial advice. 2-8 s.
+Use when a trading agent is about to buy a token and must know if it is a honeypot, rug or scam. Is this token safe to buy? 0-100 safety score and verdict for any token (Ethereum, Base, BSC, Arbitrum, Polygon, Optimism, Avalanche, Solana): honeypot test, buy/sell tax, mint/pause/blacklist/owner powers, verified source, liquidity and LP lock, holder concentration, pair age, plus a check of the project website. Chain auto-detected.
 
 Input: `{"address":"0x532f27101965dd16442E59d40670FaF5eBB142E4","chain":"base"}`
 
 Output: `{"address":"0x532f...42e4","chain":"base","name":"Brett","symbol":"BRETT","score":88,"verdict":"looks ok","honeypot":false,"buyTaxPct":0,"sellTaxPct":0,"liquidityUsd":12500000,"pairAgeDays":600,"redFlags":[],"greenFlags":["Can be sold (no honeypot)","Contract verified (open source)","Ownership renounced"],"website":{"url":"https://www.basedbrett.com","score":72,"verdict":"low risk signals"}}`
+
+### POST /api/url-safety ($0.005)
+
+Use when an agent is about to open, click, summarize or share a link and needs to know if it is phishing, a scam or malware bait. Checks domain age, brand lookalikes (paypa1, metamask-login...), risky TLDs, shorteners, redirect chain, known phishing lists, password/seed-phrase forms and free hosting. Returns safe/suspicious/dangerous with reasons. 1-5 s.
+
+Input: `{"url":"https://metamask-wallet-verify.xyz/connect"}`
+
+Output: `{"url":"https://metamask-wallet-verify.xyz/connect","verdict":"dangerous","score":12,"reasons":["Looks like brand 'metamask' but is not its domain","Risky TLD .xyz","Domain registered 3 days ago"],"finalUrl":"https://metamask-wallet-verify.xyz/connect","domainAgeDays":3}`
+
+### POST /api/email-verify ($0.002)
+
+Use when an agent collects, cleans or sends to an email address and needs to know if it can receive mail. Checks syntax, MX records (null MX, no mail server), disposable/temporary providers, role accounts (info@, support@), free vs business domain, typos (gmial.com → gmail.com) and SPF/DMARC. Returns deliverable/risky/undeliverable. No mail is sent. Under 2 s.
+
+Input: `{"email":"jane.doe@gmial.com"}`
+
+Output: `{"email":"jane.doe@gmial.com","verdict":"risky","syntaxValid":true,"hasMx":false,"disposable":false,"freeProvider":false,"role":false,"suggestion":"jane.doe@gmail.com","reasons":["Domain looks like a typo of gmail.com","No mail server (MX) for the domain"]}`
+
+### POST /api/phone-validate ($0.002)
+
+Use when an agent needs to check, normalize or format a phone number before saving, calling or texting it. Parses any format for 240+ countries and returns valid/invalid, E.164, international and national formats, country, calling code and line type (mobile, fixed line, toll-free, VoIP...). Pass "country" (ISO code) for local numbers. Offline rules, under 100 ms.
+
+Input: `{"phone":"(415) 555-2671","country":"US"}`
+
+Output: `{"input":"(415) 555-2671","valid":true,"e164":"+14155552671","international":"+1 415 555 2671","national":"(415) 555-2671","country":"US","callingCode":"1","type":"FIXED_LINE_OR_MOBILE"}`
+
+### POST /api/wallet-risk ($0.005)
+
+Use when an agent is about to send funds to, receive from, or trade with a crypto address and needs to know if it is risky. Screens any EVM address (Ethereum, Base, BSC, Arbitrum, Polygon, Optimism, Avalanche) for sanctions, phishing, scams, money laundering, mixers, honeypot or fake-token creation. Returns low/medium/high/critical with the flags found. 1-3 s.
+
+Input: `{"address":"0x098b716b8aaf21512996dc57eb0615e2383e2f96","chain":"ethereum"}`
+
+Output: `{"address":"0x098b...2f96","chain":"ethereum","risk":"critical","score":0,"flags":["Sanctioned address (OFAC or similar)","Linked to cybercrime"],"isContract":false,"sources":["GoPlus Security"]}`
 
 ## Option 1 — x402 (recommended, automatic)
 

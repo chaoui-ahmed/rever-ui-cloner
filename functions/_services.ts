@@ -3,6 +3,7 @@ import { type Env, arrayBufferToBase64 } from "./_shared";
 
 import { UpstreamError } from "./_shared";
 import { MICRO } from "./_micro";
+import { EXTRA } from "./_extra";
 export { UpstreamError };
 
 type Shot = { imageUrl: string; base64: string; bytes: number };
@@ -204,6 +205,7 @@ const urlInputSchema = {
 };
 
 export type ServiceDef = {
+  inputKey?: import("./_inputs").InputKey;
   path: string;
   priceUsd: string;
   description: string;
@@ -307,4 +309,60 @@ const CORE_SERVICES: ServiceDef[] = [
   },
 ];
 
-export const SERVICES: ServiceDef[] = [...CORE_SERVICES, ...MICRO.map((m) => m.def)];
+// "Use when..." first: agents (LLMs) pick tools by matching their need to this sentence.
+const USE_WHEN: Record<string, string> = {
+  "/api/generate-prompt": "Use when an agent must rebuild, clone or copy the look of an existing website in Lovable, v0, Bolt, Cursor or Claude",
+  "/api/design-tokens": "Use when an agent needs a site's exact colors, fonts, spacing and radii to match or reuse its design",
+  "/api/screenshot": "Use when an agent needs to see what a web page looks like (full-page image)",
+  "/api/tech-stack": "Use when an agent needs to know what a website is built with (framework, CMS, analytics, payments, hosting) for sales, research or security",
+  "/api/brand-kit": "Use when an agent needs a company's logo, brand colors and fonts for a document, deck or design",
+  "/api/page-markdown": "Use when an agent needs to read a web page as clean text for an LLM (no HTML, nav or ads)",
+  "/api/meta": "Use when an agent needs a page's title, description, social preview and canonical URL in one cheap call",
+  "/api/contacts": "Use when an agent needs to reach a company: emails, phone numbers and address from its website",
+  "/api/social-links": "Use when an agent needs a company's X, LinkedIn, Instagram, GitHub, Discord or Telegram accounts",
+  "/api/links": "Use when an agent needs every link on a page, internal vs external",
+  "/api/broken-links": "Use when an agent audits a page for dead links (404s, timeouts)",
+  "/api/sitemap": "Use when an agent needs the list of all pages on a website before crawling it",
+  "/api/robots": "Use when an agent must know if it is allowed to crawl a site, or which AI bots a site blocks",
+  "/api/security-headers": "Use when an agent audits a website's security setup or compares vendors' security",
+  "/api/https-check": "Use when an agent checks if a site's HTTPS is set up correctly (redirects, HSTS, mixed content)",
+  "/api/redirects": "Use when an agent needs to know where a link really ends up (unshorten, trace redirects)",
+  "/api/headers": "Use when an agent debugs a URL and needs its raw HTTP headers",
+  "/api/status": "Use when an agent needs to know if a website is up right now (cheapest uptime check)",
+  "/api/language": "Use when an agent needs to know which language a page is in, or its other language versions",
+  "/api/text-stats": "Use when an agent needs word count, reading time, readability or top keywords of a page",
+  "/api/structured-data": "Use when an agent needs a page's schema.org data (products, prices, events, FAQs, organization)",
+  "/api/og-image": "Use when an agent needs the preview image shown when a link is shared",
+  "/api/feeds": "Use when an agent wants to follow a site's news or blog posts (RSS/Atom)",
+  "/api/images": "Use when an agent needs every image on a page, or images missing alt text",
+  "/api/headings": "Use when an agent needs a page's outline (H1-H6) to understand or audit its structure",
+  "/api/seo-audit": "Use when an agent needs a quick SEO score of a page with the fixes to make",
+  "/api/favicon": "Use when an agent needs a website's icon to display next to a link or company",
+  "/api/dns": "Use when an agent needs a domain's DNS records (A, MX, NS, TXT...)",
+  "/api/email-security": "Use when an agent checks if a domain can be spoofed by email or which email provider a company uses",
+  "/api/domain-whois": "Use when an agent needs who registered a domain, when, and when it expires (trust and fraud checks)",
+  "/api/ai-readiness": "Use when an agent checks how easily AI agents and LLM crawlers can read a website",
+  "/api/page-text": "Use when an agent needs the plain visible text of a page",
+  "/api/forms": "Use when an agent must fill or analyze the forms on a page (login, signup, contact)",
+  "/api/trackers": "Use when an agent audits privacy: analytics, ad pixels and cookie banners on a site",
+  "/api/company-info": "Use when an agent needs a company profile from its website in one call (name, logo, contacts, socials, key pages)",
+  "/api/key-pages": "Use when an agent needs to jump straight to a site's pricing, contact, careers, docs or login page",
+  "/api/page-weight": "Use when an agent needs page speed basics without a browser (TTFB, size, scripts, CDN)",
+  "/api/wayback": "Use when an agent needs to know how long a website has existed (Internet Archive history)",
+  "/api/crypto-site-check": "Use when an agent is about to trust, buy into or connect a wallet to a crypto project and wants to know if its website looks legit",
+  "/api/token-check": "Use when a trading agent is about to buy a token and must know if it is a honeypot, rug or scam",
+};
+const PRICE_OVERRIDES: Record<string, string> = { "/api/token-check": "0.01", "/api/crypto-site-check": "0.01" };
+const MAX_DESC = 450;
+function agentFirst(d: ServiceDef): ServiceDef {
+  const price = PRICE_OVERRIDES[d.path] ?? d.priceUsd;
+  if (d.description.startsWith("Use when")) return { ...d, priceUsd: price };
+  const lead = USE_WHEN[d.path];
+  if (!lead) return { ...d, priceUsd: price };
+  let rest = d.description;
+  let desc = `${lead}. ${rest}`;
+  while (desc.length > MAX_DESC && rest.includes(". ")) { rest = rest.slice(0, rest.lastIndexOf(". ", rest.length - 2) + 1); desc = `${lead}. ${rest}`; }
+  return { ...d, priceUsd: price, description: desc.slice(0, MAX_DESC) };
+}
+
+export const SERVICES: ServiceDef[] = [...CORE_SERVICES, ...MICRO.map((m) => m.def), ...EXTRA.map((m) => m.def)].map(agentFirst);
