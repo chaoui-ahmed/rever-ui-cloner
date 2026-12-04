@@ -290,7 +290,7 @@ Input: `{"url":"https://stripe.com"}`
 
 Output: `{"url":"https://example.com/","trackers":[{"name":"Google Tag Manager","category":"tag-manager"}],"consentManager":"OneTrust","thirdPartyDomains":["googletagmanager.com"]}`
 
-### POST /api/company-info ($0.005)
+### POST /api/company-info ($0.01)
 
 Use when an agent needs a company profile from its website in one call (name, logo, contacts, socials, key pages). Company profile from its website in one call: name, description, logo, founding date, address, phones, emails, social profiles and links to about/contact/careers/pricing pages, from structured data and the page. Takes 1-4 s.
 
@@ -369,6 +369,118 @@ Use when an agent is about to send funds to, receive from, or trade with a crypt
 Input: `{"address":"0x098b716b8aaf21512996dc57eb0615e2383e2f96","chain":"ethereum"}`
 
 Output: `{"address":"0x098b...2f96","chain":"ethereum","risk":"critical","score":0,"flags":["Sanctioned address (OFAC or similar)","Linked to cybercrime"],"isContract":false,"sources":["GoPlus Security"]}`
+
+### POST /api/weather ($0.002)
+
+Use when an agent needs current weather or a forecast for a place (trip planning, logistics, events, delivery, outdoor plans). Current temperature, feels-like, humidity, wind, precipitation and conditions, plus a 1-7 day daily forecast with rain probability. Any city name or lat/lon. Under 1 s.
+
+Input: `{"location":"Dublin","days":3}`
+
+Output: `{"place":{"name":"Dublin","country":"Ireland","latitude":53.33,"longitude":-6.25},"current":{"temperatureC":9.1,"feelsLikeC":6.2,"humidityPct":81,"windKmh":22,"precipitationMm":0,"conditions":"partly cloudy"},"daily":[{"date":"2026-12-04","minC":5,"maxC":10,"rainProbabilityPct":40,"conditions":"light rain"}]}`
+
+### POST /api/air-quality ($0.002)
+
+Use when an agent needs the air quality for a place right now (health, travel, outdoor activity). European and US AQI, PM2.5, PM10, ozone, NO2 and a plain-language level. Any city name or lat/lon. Under 1 s.
+
+Input: `{"location":"Delhi"}`
+
+Output: `{"place":{"name":"Delhi","country":"India"},"usAqi":168,"europeanAqi":92,"level":"unhealthy","pm2_5":88.4,"pm10":140.2,"ozone":30.1,"no2":41.5}`
+
+### POST /api/geocode ($0.001)
+
+Use when an agent needs coordinates, country, region, timezone or local time for a place name (maps, logistics, scheduling across timezones). Returns the best matches with latitude/longitude, population and current local time. Under 1 s.
+
+Input: `{"location":"Springfield","count":3}`
+
+Output: `{"query":"Springfield","results":[{"name":"Springfield","country":"United States","region":"Illinois","latitude":39.8,"longitude":-89.64,"timezone":"America/Chicago","localTime":"2026-12-04 02:15"}]}`
+
+### POST /api/fx-rate ($0.001)
+
+Use when an agent must convert money between currencies or needs an official exchange rate (pricing, invoices, travel budgets). ECB reference rates for 30+ currencies, latest or for a past date, with the converted amount. Under 1 s.
+
+Input: `{"from":"USD","to":"EUR","amount":250}`
+
+Output: `{"from":"USD","amount":250,"date":"2026-12-03","rates":{"EUR":0.9213},"converted":{"EUR":230.33}}`
+
+### POST /api/crypto-price ($0.002)
+
+Use when an agent needs the current price of a crypto asset: by symbol (BTC, ETH, SOL...) with 24h change, high, low and volume, or any token by contract address and chain (Base, Ethereum, Solana, BSC, Arbitrum, Polygon...). Under 1 s.
+
+Input: `{"symbol":"ETH","quote":"USD"}`
+
+Output: `{"symbol":"ETH","quote":"USD","price":3412.55,"change24hPct":2.31,"high24h":3450.1,"low24h":3301.7,"volume24h":182345.2,"source":"Coinbase"}`
+
+### POST /api/gas-price ($0.001)
+
+Use when an agent is about to send an on-chain transaction and needs current gas prices or the cost of a transfer. Live gas price in gwei and the USD cost of a simple transfer on Ethereum, Base, Arbitrum, Optimism, Polygon, BSC and Avalanche (one chain or all). Under 2 s.
+
+Input: `{"chain":"base"}`
+
+Output: `{"chains":[{"chain":"base","gasPriceGwei":0.012,"transferCostUsd":0.0009,"nativePriceUsd":3412.5}]}`
+
+### POST /api/prediction-markets ($0.005)
+
+Use when an agent needs live crowd odds on a future event (elections, crypto prices, sports, macro, tech). Searches active Polymarket markets and returns each question with outcome probabilities, 24h volume, liquidity and end date; without a query returns the most traded markets. Under 2 s.
+
+Input: `{"query":"bitcoin","limit":5}`
+
+Output: `{"query":"bitcoin","markets":[{"question":"Will Bitcoin reach $150k by December 31?","outcomes":[{"name":"Yes","probability":0.23},{"name":"No","probability":0.77}],"volume24hUsd":1250000,"liquidityUsd":830000,"endDate":"2026-12-31","url":"https://polymarket.com/event/..."}]}`
+
+### POST /api/news ($0.005)
+
+Use when an agent needs the latest news about a company, person, token, place or topic. Returns recent headlines with source, link and publish time from news search, in a chosen language and country. Under 2 s.
+
+Input: `{"query":"Coinbase x402","limit":10}`
+
+Output: `{"query":"Coinbase x402","items":[{"title":"Coinbase expands x402 payments","source":"CoinDesk","link":"https://...","published":"2026-12-03T14:02:00Z"}]}`
+
+### POST /api/wikipedia ($0.001)
+
+Use when an agent needs a quick, reliable summary of a person, company, place or concept. Returns the Wikipedia summary, description, image and page link (best match for the query), in any language. Under 1 s.
+
+Input: `{"query":"Stripe (company)"}`
+
+Output: `{"title":"Stripe, Inc.","description":"Irish-American financial services company","extract":"Stripe, Inc. is an Irish-American multinational financial services...","url":"https://en.wikipedia.org/wiki/Stripe,_Inc.","image":"https://upload.wikimedia.org/..."}`
+
+### POST /api/domain-available ($0.002)
+
+Use when an agent is naming a product, company or project and needs to know if a domain is free to register. Checks registration (RDAP) and DNS for the domain and, optionally, the same name on other TLDs (.com .io .ai .co .dev .app...). Under 3 s.
+
+Input: `{"domain":"myagentshop.com","alternatives":true}`
+
+Output: `{"domain":"myagentshop.com","available":true,"alternatives":[{"domain":"myagentshop.io","available":false}]}`
+
+### POST /api/ens ($0.002)
+
+Use when an agent sees an ENS name (vitalik.eth) and needs the wallet address, or has an address and wants its ENS name and avatar, before sending funds or labeling a wallet. Forward and reverse resolution. Under 2 s.
+
+Input: `{"name":"vitalik.eth"}`
+
+Output: `{"input":"vitalik.eth","name":"vitalik.eth","address":"0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045","avatar":"https://..."}`
+
+### POST /api/qr-code ($0.001)
+
+Use when an agent needs a QR code for a link, payment address, Wi-Fi login or any text (tickets, flyers, invoices, crypto payments). Returns an SVG and a data URI ready to embed. Instant.
+
+Input: `{"text":"https://www.aypiai.online","size":256}`
+
+Output: `{"text":"https://www.aypiai.online","svg":"<svg ...>","dataUri":"data:image/svg+xml;base64,..."}`
+
+### POST /api/holidays ($0.001)
+
+Use when an agent schedules meetings, deliveries or campaigns and must avoid public holidays. Lists a country's public holidays for a year (or the next upcoming ones) with local names and dates, 100+ countries. Under 1 s.
+
+Input: `{"country":"IE","year":2027}`
+
+Output: `{"country":"IE","year":2027,"holidays":[{"date":"2027-01-01","name":"New Year's Day","localName":"Lá Caille"}]}`
+
+### POST /api/ip-info ($0.002)
+
+Use when an agent needs to know where an IP address is and who runs it (fraud checks, logs, geo-targeting, abuse reports). Country, region, city, coordinates, timezone, ISP/organization and ASN. Under 1 s.
+
+Input: `{"ip":"8.8.8.8"}`
+
+Output: `{"ip":"8.8.8.8","country":"United States","countryCode":"US","region":"California","city":"Mountain View","latitude":37.39,"longitude":-122.08,"timezone":"America/Los_Angeles","isp":"Google LLC","asn":15169}`
 
 ## Option 1 — x402 (recommended, automatic)
 

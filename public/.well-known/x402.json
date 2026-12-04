@@ -1,7 +1,7 @@
 {
   "x402Version": 2,
   "name": "Rever",
-  "description": "Website intelligence for AI agents: 44 pay-per-call endpoints ($0.001 to $0.05): scraping, SEO, security, DNS, WHOIS, tech stack, design, screenshots and crypto project trust checks. USDC on Base, no API key.",
+  "description": "Website intelligence for AI agents: 58 pay-per-call endpoints ($0.001 to $0.05): scraping, SEO, security, DNS, WHOIS, tech stack, design, screenshots and crypto project trust checks. USDC on Base, no API key.",
   "website": "https://www.aypiai.online",
   "docs": {
     "llms": "https://www.aypiai.online/llms.txt",
@@ -1246,8 +1246,8 @@
       "resource": "https://www.aypiai.online/api/company-info",
       "method": "POST",
       "scheme": "exact",
-      "price": "$0.005",
-      "amount": "5000",
+      "price": "$0.01",
+      "amount": "10000",
       "description": "Use when an agent needs a company profile from its website in one call (name, logo, contacts, socials, key pages). Company profile from its website in one call: name, description, logo, founding date, address, phones, emails, social profiles and links to about/contact/careers/pricing pages, from structured data and the page. Takes 1-4 s.",
       "tags": [
         "company",
@@ -1618,6 +1618,575 @@
           },
           "required": [
             "address"
+          ]
+        }
+      }
+    },
+    {
+      "resource": "https://www.aypiai.online/api/weather",
+      "method": "POST",
+      "scheme": "exact",
+      "price": "$0.002",
+      "amount": "2000",
+      "description": "Use when an agent needs current weather or a forecast for a place (trip planning, logistics, events, delivery, outdoor plans). Current temperature, feels-like, humidity, wind, precipitation and conditions, plus a 1-7 day daily forecast with rain probability. Any city name or lat/lon. Under 1 s.",
+      "tags": [
+        "weather",
+        "forecast",
+        "temperature",
+        "rain",
+        "travel",
+        "logistics",
+        "planning"
+      ],
+      "input": {
+        "contentType": "application/json",
+        "example": {
+          "location": "Dublin",
+          "days": 3
+        },
+        "schema": {
+          "type": "object",
+          "properties": {
+            "location": {
+              "type": "string",
+              "description": "City or place name (e.g. Paris, Tokyo, Dublin IE)"
+            },
+            "lat": {
+              "type": "number"
+            },
+            "lon": {
+              "type": "number"
+            },
+            "days": {
+              "type": "number",
+              "description": "Forecast days (1-7, default 3)"
+            },
+            "units": {
+              "type": "string",
+              "description": "metric (default) or imperial"
+            }
+          },
+          "required": []
+        }
+      }
+    },
+    {
+      "resource": "https://www.aypiai.online/api/air-quality",
+      "method": "POST",
+      "scheme": "exact",
+      "price": "$0.002",
+      "amount": "2000",
+      "description": "Use when an agent needs the air quality for a place right now (health, travel, outdoor activity). European and US AQI, PM2.5, PM10, ozone, NO2 and a plain-language level. Any city name or lat/lon. Under 1 s.",
+      "tags": [
+        "air-quality",
+        "aqi",
+        "pollution",
+        "health",
+        "pm2.5",
+        "environment",
+        "travel"
+      ],
+      "input": {
+        "contentType": "application/json",
+        "example": {
+          "location": "Delhi"
+        },
+        "schema": {
+          "type": "object",
+          "properties": {
+            "location": {
+              "type": "string",
+              "description": "City or place name (e.g. Paris, Tokyo, Dublin IE)"
+            },
+            "lat": {
+              "type": "number"
+            },
+            "lon": {
+              "type": "number"
+            }
+          },
+          "required": []
+        }
+      }
+    },
+    {
+      "resource": "https://www.aypiai.online/api/geocode",
+      "method": "POST",
+      "scheme": "exact",
+      "price": "$0.001",
+      "amount": "1000",
+      "description": "Use when an agent needs coordinates, country, region, timezone or local time for a place name (maps, logistics, scheduling across timezones). Returns the best matches with latitude/longitude, population and current local time. Under 1 s.",
+      "tags": [
+        "geocoding",
+        "location",
+        "coordinates",
+        "timezone",
+        "maps",
+        "places",
+        "local-time"
+      ],
+      "input": {
+        "contentType": "application/json",
+        "example": {
+          "location": "Springfield",
+          "count": 3
+        },
+        "schema": {
+          "type": "object",
+          "properties": {
+            "location": {
+              "type": "string",
+              "description": "Place name"
+            },
+            "count": {
+              "type": "number",
+              "description": "Max results (1-10, default 5)"
+            }
+          },
+          "required": [
+            "location"
+          ]
+        }
+      }
+    },
+    {
+      "resource": "https://www.aypiai.online/api/fx-rate",
+      "method": "POST",
+      "scheme": "exact",
+      "price": "$0.001",
+      "amount": "1000",
+      "description": "Use when an agent must convert money between currencies or needs an official exchange rate (pricing, invoices, travel budgets). ECB reference rates for 30+ currencies, latest or for a past date, with the converted amount. Under 1 s.",
+      "tags": [
+        "currency",
+        "exchange-rate",
+        "fx",
+        "conversion",
+        "finance",
+        "pricing",
+        "ecb"
+      ],
+      "input": {
+        "contentType": "application/json",
+        "example": {
+          "from": "USD",
+          "to": "EUR",
+          "amount": 250
+        },
+        "schema": {
+          "type": "object",
+          "properties": {
+            "from": {
+              "type": "string",
+              "description": "ISO currency code, e.g. USD"
+            },
+            "to": {
+              "type": "string",
+              "description": "One code or comma-separated codes, e.g. EUR or EUR,GBP"
+            },
+            "amount": {
+              "type": "number"
+            },
+            "date": {
+              "type": "string",
+              "description": "Optional YYYY-MM-DD"
+            }
+          },
+          "required": [
+            "from",
+            "to"
+          ]
+        }
+      }
+    },
+    {
+      "resource": "https://www.aypiai.online/api/crypto-price",
+      "method": "POST",
+      "scheme": "exact",
+      "price": "$0.002",
+      "amount": "2000",
+      "description": "Use when an agent needs the current price of a crypto asset: by symbol (BTC, ETH, SOL...) with 24h change, high, low and volume, or any token by contract address and chain (Base, Ethereum, Solana, BSC, Arbitrum, Polygon...). Under 1 s.",
+      "tags": [
+        "crypto",
+        "price",
+        "bitcoin",
+        "ethereum",
+        "token-price",
+        "market-data",
+        "trading"
+      ],
+      "input": {
+        "contentType": "application/json",
+        "example": {
+          "symbol": "ETH",
+          "quote": "USD"
+        },
+        "schema": {
+          "type": "object",
+          "properties": {
+            "symbol": {
+              "type": "string",
+              "description": "Asset symbol, e.g. BTC"
+            },
+            "quote": {
+              "type": "string",
+              "description": "Quote currency (default USD)"
+            },
+            "address": {
+              "type": "string",
+              "description": "Token contract address (instead of symbol)"
+            },
+            "chain": {
+              "type": "string",
+              "description": "Chain for address: base, ethereum, solana, bsc, arbitrum, polygon, optimism, avalanche"
+            }
+          },
+          "required": []
+        }
+      }
+    },
+    {
+      "resource": "https://www.aypiai.online/api/gas-price",
+      "method": "POST",
+      "scheme": "exact",
+      "price": "$0.001",
+      "amount": "1000",
+      "description": "Use when an agent is about to send an on-chain transaction and needs current gas prices or the cost of a transfer. Live gas price in gwei and the USD cost of a simple transfer on Ethereum, Base, Arbitrum, Optimism, Polygon, BSC and Avalanche (one chain or all). Under 2 s.",
+      "tags": [
+        "gas",
+        "gas-price",
+        "ethereum",
+        "base",
+        "fees",
+        "transactions",
+        "evm"
+      ],
+      "input": {
+        "contentType": "application/json",
+        "example": {
+          "chain": "base"
+        },
+        "schema": {
+          "type": "object",
+          "properties": {
+            "chain": {
+              "type": "string",
+              "description": "ethereum, base, arbitrum, optimism, polygon, bsc, avalanche, or all (default)"
+            }
+          },
+          "required": []
+        }
+      }
+    },
+    {
+      "resource": "https://www.aypiai.online/api/prediction-markets",
+      "method": "POST",
+      "scheme": "exact",
+      "price": "$0.005",
+      "amount": "5000",
+      "description": "Use when an agent needs live crowd odds on a future event (elections, crypto prices, sports, macro, tech). Searches active Polymarket markets and returns each question with outcome probabilities, 24h volume, liquidity and end date; without a query returns the most traded markets. Under 2 s.",
+      "tags": [
+        "prediction-markets",
+        "polymarket",
+        "odds",
+        "forecasting",
+        "probability",
+        "events",
+        "trading"
+      ],
+      "input": {
+        "contentType": "application/json",
+        "example": {
+          "query": "bitcoin",
+          "limit": 5
+        },
+        "schema": {
+          "type": "object",
+          "properties": {
+            "query": {
+              "type": "string",
+              "description": "Keywords (optional)"
+            },
+            "limit": {
+              "type": "number",
+              "description": "Max markets (1-25, default 10)"
+            }
+          },
+          "required": []
+        }
+      }
+    },
+    {
+      "resource": "https://www.aypiai.online/api/news",
+      "method": "POST",
+      "scheme": "exact",
+      "price": "$0.005",
+      "amount": "5000",
+      "description": "Use when an agent needs the latest news about a company, person, token, place or topic. Returns recent headlines with source, link and publish time from news search, in a chosen language and country. Under 2 s.",
+      "tags": [
+        "news",
+        "headlines",
+        "current-events",
+        "monitoring",
+        "research",
+        "media",
+        "sentiment"
+      ],
+      "input": {
+        "contentType": "application/json",
+        "example": {
+          "query": "Coinbase x402",
+          "limit": 10
+        },
+        "schema": {
+          "type": "object",
+          "properties": {
+            "query": {
+              "type": "string",
+              "description": "Search terms"
+            },
+            "lang": {
+              "type": "string",
+              "description": "Language code (default en)"
+            },
+            "country": {
+              "type": "string",
+              "description": "Country code (default US)"
+            },
+            "limit": {
+              "type": "number",
+              "description": "Max items (1-30, default 10)"
+            }
+          },
+          "required": [
+            "query"
+          ]
+        }
+      }
+    },
+    {
+      "resource": "https://www.aypiai.online/api/wikipedia",
+      "method": "POST",
+      "scheme": "exact",
+      "price": "$0.001",
+      "amount": "1000",
+      "description": "Use when an agent needs a quick, reliable summary of a person, company, place or concept. Returns the Wikipedia summary, description, image and page link (best match for the query), in any language. Under 1 s.",
+      "tags": [
+        "wikipedia",
+        "knowledge",
+        "summary",
+        "facts",
+        "research",
+        "entities",
+        "encyclopedia"
+      ],
+      "input": {
+        "contentType": "application/json",
+        "example": {
+          "query": "Stripe (company)"
+        },
+        "schema": {
+          "type": "object",
+          "properties": {
+            "query": {
+              "type": "string"
+            },
+            "lang": {
+              "type": "string",
+              "description": "Wikipedia language (default en)"
+            }
+          },
+          "required": [
+            "query"
+          ]
+        }
+      }
+    },
+    {
+      "resource": "https://www.aypiai.online/api/domain-available",
+      "method": "POST",
+      "scheme": "exact",
+      "price": "$0.002",
+      "amount": "2000",
+      "description": "Use when an agent is naming a product, company or project and needs to know if a domain is free to register. Checks registration (RDAP) and DNS for the domain and, optionally, the same name on other TLDs (.com .io .ai .co .dev .app...). Under 3 s.",
+      "tags": [
+        "domain",
+        "domain-availability",
+        "naming",
+        "branding",
+        "rdap",
+        "startup",
+        "registration"
+      ],
+      "input": {
+        "contentType": "application/json",
+        "example": {
+          "domain": "myagentshop.com",
+          "alternatives": true
+        },
+        "schema": {
+          "type": "object",
+          "properties": {
+            "domain": {
+              "type": "string",
+              "description": "Domain name, e.g. example.com"
+            },
+            "alternatives": {
+              "type": "boolean",
+              "description": "Also check .com .io .ai .co .dev .app .xyz .net"
+            }
+          },
+          "required": [
+            "domain"
+          ]
+        }
+      }
+    },
+    {
+      "resource": "https://www.aypiai.online/api/ens",
+      "method": "POST",
+      "scheme": "exact",
+      "price": "$0.002",
+      "amount": "2000",
+      "description": "Use when an agent sees an ENS name (vitalik.eth) and needs the wallet address, or has an address and wants its ENS name and avatar, before sending funds or labeling a wallet. Forward and reverse resolution. Under 2 s.",
+      "tags": [
+        "ens",
+        "ethereum",
+        "wallet",
+        "name-resolution",
+        "web3",
+        "identity",
+        "address"
+      ],
+      "input": {
+        "contentType": "application/json",
+        "example": {
+          "name": "vitalik.eth"
+        },
+        "schema": {
+          "type": "object",
+          "properties": {
+            "name": {
+              "type": "string",
+              "description": "ENS name (e.g. vitalik.eth) or 0x address"
+            }
+          },
+          "required": [
+            "name"
+          ]
+        }
+      }
+    },
+    {
+      "resource": "https://www.aypiai.online/api/qr-code",
+      "method": "POST",
+      "scheme": "exact",
+      "price": "$0.001",
+      "amount": "1000",
+      "description": "Use when an agent needs a QR code for a link, payment address, Wi-Fi login or any text (tickets, flyers, invoices, crypto payments). Returns an SVG and a data URI ready to embed. Instant.",
+      "tags": [
+        "qr-code",
+        "qr",
+        "generator",
+        "svg",
+        "payments",
+        "marketing",
+        "image"
+      ],
+      "input": {
+        "contentType": "application/json",
+        "example": {
+          "text": "https://www.aypiai.online",
+          "size": 256
+        },
+        "schema": {
+          "type": "object",
+          "properties": {
+            "text": {
+              "type": "string",
+              "description": "Content to encode (max 1,500 chars)"
+            },
+            "size": {
+              "type": "number",
+              "description": "Approximate size in px (default 256)"
+            }
+          },
+          "required": [
+            "text"
+          ]
+        }
+      }
+    },
+    {
+      "resource": "https://www.aypiai.online/api/holidays",
+      "method": "POST",
+      "scheme": "exact",
+      "price": "$0.001",
+      "amount": "1000",
+      "description": "Use when an agent schedules meetings, deliveries or campaigns and must avoid public holidays. Lists a country's public holidays for a year (or the next upcoming ones) with local names and dates, 100+ countries. Under 1 s.",
+      "tags": [
+        "holidays",
+        "calendar",
+        "scheduling",
+        "public-holidays",
+        "business-days",
+        "planning",
+        "hr"
+      ],
+      "input": {
+        "contentType": "application/json",
+        "example": {
+          "country": "IE",
+          "year": 2027
+        },
+        "schema": {
+          "type": "object",
+          "properties": {
+            "country": {
+              "type": "string",
+              "description": "ISO country code, e.g. US, FR, IE"
+            },
+            "year": {
+              "type": "number",
+              "description": "Year (default: next upcoming holidays)"
+            }
+          },
+          "required": [
+            "country"
+          ]
+        }
+      }
+    },
+    {
+      "resource": "https://www.aypiai.online/api/ip-info",
+      "method": "POST",
+      "scheme": "exact",
+      "price": "$0.002",
+      "amount": "2000",
+      "description": "Use when an agent needs to know where an IP address is and who runs it (fraud checks, logs, geo-targeting, abuse reports). Country, region, city, coordinates, timezone, ISP/organization and ASN. Under 1 s.",
+      "tags": [
+        "ip",
+        "geolocation",
+        "ip-lookup",
+        "asn",
+        "isp",
+        "fraud",
+        "security"
+      ],
+      "input": {
+        "contentType": "application/json",
+        "example": {
+          "ip": "8.8.8.8"
+        },
+        "schema": {
+          "type": "object",
+          "properties": {
+            "ip": {
+              "type": "string",
+              "description": "IPv4 or IPv6 address"
+            }
+          },
+          "required": [
+            "ip"
           ]
         }
       }

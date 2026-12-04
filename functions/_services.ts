@@ -4,6 +4,7 @@ import { type Env, arrayBufferToBase64 } from "./_shared";
 import { UpstreamError } from "./_shared";
 import { MICRO } from "./_micro";
 import { EXTRA } from "./_extra";
+import { MORE } from "./_more";
 export { UpstreamError };
 
 type Shot = { imageUrl: string; base64: string; bytes: number };
@@ -352,7 +353,7 @@ const USE_WHEN: Record<string, string> = {
   "/api/crypto-site-check": "Use when an agent is about to trust, buy into or connect a wallet to a crypto project and wants to know if its website looks legit",
   "/api/token-check": "Use when a trading agent is about to buy a token and must know if it is a honeypot, rug or scam",
 };
-const PRICE_OVERRIDES: Record<string, string> = { "/api/token-check": "0.01", "/api/crypto-site-check": "0.01" };
+const PRICE_OVERRIDES: Record<string, string> = { "/api/token-check": "0.01", "/api/crypto-site-check": "0.01", "/api/company-info": "0.01" };
 const MAX_DESC = 450;
 function agentFirst(d: ServiceDef): ServiceDef {
   const price = PRICE_OVERRIDES[d.path] ?? d.priceUsd;
@@ -365,4 +366,4 @@ function agentFirst(d: ServiceDef): ServiceDef {
   return { ...d, priceUsd: price, description: desc.slice(0, MAX_DESC) };
 }
 
-export const SERVICES: ServiceDef[] = [...CORE_SERVICES, ...MICRO.map((m) => m.def), ...EXTRA.map((m) => m.def)].map(agentFirst);
+export const SERVICES: ServiceDef[] = [...CORE_SERVICES, ...MICRO.map((m) => m.def), ...EXTRA.map((m) => m.def), ...MORE.map((m) => m.def)].map(agentFirst);

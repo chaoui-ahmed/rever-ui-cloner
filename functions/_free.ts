@@ -3,6 +3,7 @@
 import type { Env } from "./_shared";
 import { MICRO } from "./_micro";
 import { EXTRA } from "./_extra";
+import { MORE } from "./_more";
 import { pageMeta, pageMarkdown } from "./_web";
 import { detectTechStack } from "./_services";
 
@@ -12,7 +13,7 @@ export const FREE_MAX_PRICE = 0.005;
 
 type Run = (env: Env, url: string, body: Record<string, unknown>) => Promise<unknown>;
 export const FREE_RUNNERS = new Map<string, Run>([
-  ...[...MICRO, ...EXTRA].filter((m) => Number(m.def.priceUsd) <= FREE_MAX_PRICE).map((m) => [m.def.path, m.run] as [string, Run]),
+  ...[...MICRO, ...EXTRA, ...MORE].filter((m) => Number(m.def.priceUsd) <= FREE_MAX_PRICE).map((m) => [m.def.path, m.run] as [string, Run]),
   ["/api/meta", pageMeta],
   ["/api/page-markdown", pageMarkdown],
   ["/api/tech-stack", (env, url) => detectTechStack(env, url)],

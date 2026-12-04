@@ -1,12 +1,12 @@
 // Input validation per service: most tools take a URL, some take an address, email, phone or wallet. Not a route.
 import { validateTargetUrl } from "./_shared";
 
-export type InputKey = "url" | "address" | "email" | "phone" | "wallet";
+export type InputKey = "url" | "address" | "email" | "phone" | "wallet" | "custom";
 export type Validate = (body: Record<string, unknown>) => { ok: string } | { error: string };
 
 const str = (v: unknown) => (typeof v === "string" ? v.trim() : "");
 
-export const VALIDATORS: Record<InputKey, Validate> = {
+export const VALIDATORS: Record<string, Validate> = {
   url: (b) => { const u = validateTargetUrl(b.url); return u ? { ok: u } : { error: 'Valid public http(s) URL required in field "url"' }; },
   address: (b) => {
     const a = str(b.address) || str(b.contract);
@@ -26,8 +26,14 @@ export const VALIDATORS: Record<InputKey, Validate> = {
   },
 };
 
+/** Validators for services with their own input shape (inputKey "custom"), keyed by path. */
+export const CUSTOM: Record<string, Validate> = {};
+VALIDATORS.custom = () => ({ error: "Unknown input" });
+
 export const HINTS: Record<InputKey, string> = {
+  custom: "see the input schema",
   url: '{"url": "https://..."}', address: '{"address": "0x..."}', wallet: '{"address": "0x..."}', email: '{"email": "name@example.com"}', phone: '{"phone": "+14155552671"}',
 };
 
-export const validatorFor = (def: { inputKey?: InputKey }) => VALIDATORS[def.inputKey ?? "url"];
+export const validatorFor = (def: { inputKey?: InputKey; path?: string }) =>
+  def.inputKey === "custom" ? CUSTOM[def.path ?? ""] ?? VALIDATORS.custom : VALIDATORS[def.inputKey ?? "url"];

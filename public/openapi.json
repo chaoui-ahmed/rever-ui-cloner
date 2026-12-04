@@ -3,8 +3,8 @@
   "info": {
     "title": "Rever API",
     "version": "6.0.0",
-    "summary": "Website intelligence for AI agents: 44 pay-per-call endpoints ($0.001 to $0.05) for scraping, SEO, security, DNS, design and crypto due diligence.",
-    "description": "44 website-analysis endpoints for AI agents, priced $0.001 to $0.05 per call: page to markdown/text, metadata, contacts, social links, sitemap, robots.txt, broken links, SEO and AI-readiness audits, security headers, HTTPS, DNS, email security, WHOIS/RDAP, Wayback history, tech stack, trackers, company info, brand kit, design tokens, screenshots, UI-recreation prompts and a crypto project website trust check. All are POST with JSON {\"url\": \"...\"}. Agents pay with x402 v2 (exact scheme, USDC on Base eip155:8453): the first call returns 402 with a PAYMENT-REQUIRED header; retry with PAYMENT-SIGNATURE. You are never charged for a failed call. Full guide: https://www.aypiai.online/llms-full.txt",
+    "summary": "Website intelligence for AI agents: 58 pay-per-call endpoints ($0.001 to $0.05) for scraping, SEO, security, DNS, design and crypto due diligence.",
+    "description": "58 website-analysis endpoints for AI agents, priced $0.001 to $0.05 per call: page to markdown/text, metadata, contacts, social links, sitemap, robots.txt, broken links, SEO and AI-readiness audits, security headers, HTTPS, DNS, email security, WHOIS/RDAP, Wayback history, tech stack, trackers, company info, brand kit, design tokens, screenshots, UI-recreation prompts and a crypto project website trust check. All are POST with JSON {\"url\": \"...\"}. Agents pay with x402 v2 (exact scheme, USDC on Base eip155:8453): the first call returns 402 with a PAYMENT-REQUIRED header; retry with PAYMENT-SIGNATURE. You are never charged for a failed call. Full guide: https://www.aypiai.online/llms-full.txt",
     "contact": {
       "name": "Ahmed Chaoui",
       "email": "tahachaoui5@gmail.com",
@@ -3060,7 +3060,7 @@
       "post": {
         "operationId": "getCompanyInfo",
         "summary": "Use when an agent needs a company profile from its website in one call (name, logo, contac",
-        "description": "Use when an agent needs a company profile from its website in one call (name, logo, contacts, socials, key pages). Company profile from its website in one call: name, description, logo, founding date, address, phones, emails, social profiles and links to about/contact/careers/pricing pages, from structured data and the page. Takes 1-4 s. Price: $0.005 per call via x402 (USDC on Base).",
+        "description": "Use when an agent needs a company profile from its website in one call (name, logo, contacts, socials, key pages). Company profile from its website in one call: name, description, logo, founding date, address, phones, emails, social profiles and links to about/contact/careers/pricing pages, from structured data and the page. Takes 1-4 s. Price: $0.01 per call via x402 (USDC on Base).",
         "tags": [
           "company",
           "enrichment",
@@ -3140,7 +3140,7 @@
         },
         "x-payment-info": {
           "protocol": "x402",
-          "price": "0.005",
+          "price": "0.01",
           "network": "eip155:8453",
           "asset": "USDC"
         }
@@ -4007,6 +4007,1263 @@
         "x-payment-info": {
           "protocol": "x402",
           "price": "0.005",
+          "network": "eip155:8453",
+          "asset": "USDC"
+        }
+      }
+    },
+    "/weather": {
+      "post": {
+        "operationId": "getWeather",
+        "summary": "Use when an agent needs current weather or a forecast for a place (trip planning, logistic",
+        "description": "Use when an agent needs current weather or a forecast for a place (trip planning, logistics, events, delivery, outdoor plans). Current temperature, feels-like, humidity, wind, precipitation and conditions, plus a 1-7 day daily forecast with rain probability. Any city name or lat/lon. Under 1 s. Price: $0.002 per call via x402 (USDC on Base).",
+        "tags": [
+          "weather",
+          "forecast",
+          "temperature"
+        ],
+        "security": [
+          {
+            "x402": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "location": {
+                    "type": "string",
+                    "description": "City or place name (e.g. Paris, Tokyo, Dublin IE)"
+                  },
+                  "lat": {
+                    "type": "number"
+                  },
+                  "lon": {
+                    "type": "number"
+                  },
+                  "days": {
+                    "type": "number",
+                    "description": "Forecast days (1-7, default 3)"
+                  },
+                  "units": {
+                    "type": "string",
+                    "description": "metric (default) or imperial"
+                  }
+                },
+                "required": []
+              },
+              "example": {
+                "location": "Dublin",
+                "days": 3
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "place": {},
+                    "current": {},
+                    "daily": {}
+                  }
+                },
+                "example": {
+                  "place": {
+                    "name": "Dublin",
+                    "country": "Ireland",
+                    "latitude": 53.33,
+                    "longitude": -6.25
+                  },
+                  "current": {
+                    "temperatureC": 9.1,
+                    "feelsLikeC": 6.2,
+                    "humidityPct": 81,
+                    "windKmh": 22,
+                    "precipitationMm": 0,
+                    "conditions": "partly cloudy"
+                  },
+                  "daily": [
+                    {
+                      "date": "2026-12-04",
+                      "minC": 5,
+                      "maxC": 10,
+                      "rainProbabilityPct": 40,
+                      "conditions": "light rain"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid URL."
+          },
+          "402": {
+            "description": "Payment required (x402)."
+          },
+          "502": {
+            "description": "Upstream failure; not charged."
+          }
+        },
+        "x-payment-info": {
+          "protocol": "x402",
+          "price": "0.002",
+          "network": "eip155:8453",
+          "asset": "USDC"
+        }
+      }
+    },
+    "/air-quality": {
+      "post": {
+        "operationId": "getAirQuality",
+        "summary": "Use when an agent needs the air quality for a place right now (health, travel, outdoor act",
+        "description": "Use when an agent needs the air quality for a place right now (health, travel, outdoor activity). European and US AQI, PM2.5, PM10, ozone, NO2 and a plain-language level. Any city name or lat/lon. Under 1 s. Price: $0.002 per call via x402 (USDC on Base).",
+        "tags": [
+          "air-quality",
+          "aqi",
+          "pollution"
+        ],
+        "security": [
+          {
+            "x402": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "location": {
+                    "type": "string",
+                    "description": "City or place name (e.g. Paris, Tokyo, Dublin IE)"
+                  },
+                  "lat": {
+                    "type": "number"
+                  },
+                  "lon": {
+                    "type": "number"
+                  }
+                },
+                "required": []
+              },
+              "example": {
+                "location": "Delhi"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "place": {},
+                    "usAqi": {},
+                    "europeanAqi": {},
+                    "level": {},
+                    "pm2_5": {},
+                    "pm10": {},
+                    "ozone": {},
+                    "no2": {}
+                  }
+                },
+                "example": {
+                  "place": {
+                    "name": "Delhi",
+                    "country": "India"
+                  },
+                  "usAqi": 168,
+                  "europeanAqi": 92,
+                  "level": "unhealthy",
+                  "pm2_5": 88.4,
+                  "pm10": 140.2,
+                  "ozone": 30.1,
+                  "no2": 41.5
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid URL."
+          },
+          "402": {
+            "description": "Payment required (x402)."
+          },
+          "502": {
+            "description": "Upstream failure; not charged."
+          }
+        },
+        "x-payment-info": {
+          "protocol": "x402",
+          "price": "0.002",
+          "network": "eip155:8453",
+          "asset": "USDC"
+        }
+      }
+    },
+    "/geocode": {
+      "post": {
+        "operationId": "getGeocode",
+        "summary": "Use when an agent needs coordinates, country, region, timezone or local time for a place n",
+        "description": "Use when an agent needs coordinates, country, region, timezone or local time for a place name (maps, logistics, scheduling across timezones). Returns the best matches with latitude/longitude, population and current local time. Under 1 s. Price: $0.001 per call via x402 (USDC on Base).",
+        "tags": [
+          "geocoding",
+          "location",
+          "coordinates"
+        ],
+        "security": [
+          {
+            "x402": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "location": {
+                    "type": "string",
+                    "description": "Place name"
+                  },
+                  "count": {
+                    "type": "number",
+                    "description": "Max results (1-10, default 5)"
+                  }
+                },
+                "required": [
+                  "location"
+                ]
+              },
+              "example": {
+                "location": "Springfield",
+                "count": 3
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "query": {},
+                    "results": {}
+                  }
+                },
+                "example": {
+                  "query": "Springfield",
+                  "results": [
+                    {
+                      "name": "Springfield",
+                      "country": "United States",
+                      "region": "Illinois",
+                      "latitude": 39.8,
+                      "longitude": -89.64,
+                      "timezone": "America/Chicago",
+                      "localTime": "2026-12-04 02:15"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid URL."
+          },
+          "402": {
+            "description": "Payment required (x402)."
+          },
+          "502": {
+            "description": "Upstream failure; not charged."
+          }
+        },
+        "x-payment-info": {
+          "protocol": "x402",
+          "price": "0.001",
+          "network": "eip155:8453",
+          "asset": "USDC"
+        }
+      }
+    },
+    "/fx-rate": {
+      "post": {
+        "operationId": "getFxRate",
+        "summary": "Use when an agent must convert money between currencies or needs an official exchange rate",
+        "description": "Use when an agent must convert money between currencies or needs an official exchange rate (pricing, invoices, travel budgets). ECB reference rates for 30+ currencies, latest or for a past date, with the converted amount. Under 1 s. Price: $0.001 per call via x402 (USDC on Base).",
+        "tags": [
+          "currency",
+          "exchange-rate",
+          "fx"
+        ],
+        "security": [
+          {
+            "x402": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "from": {
+                    "type": "string",
+                    "description": "ISO currency code, e.g. USD"
+                  },
+                  "to": {
+                    "type": "string",
+                    "description": "One code or comma-separated codes, e.g. EUR or EUR,GBP"
+                  },
+                  "amount": {
+                    "type": "number"
+                  },
+                  "date": {
+                    "type": "string",
+                    "description": "Optional YYYY-MM-DD"
+                  }
+                },
+                "required": [
+                  "from",
+                  "to"
+                ]
+              },
+              "example": {
+                "from": "USD",
+                "to": "EUR",
+                "amount": 250
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "from": {},
+                    "amount": {},
+                    "date": {},
+                    "rates": {},
+                    "converted": {}
+                  }
+                },
+                "example": {
+                  "from": "USD",
+                  "amount": 250,
+                  "date": "2026-12-03",
+                  "rates": {
+                    "EUR": 0.9213
+                  },
+                  "converted": {
+                    "EUR": 230.33
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid URL."
+          },
+          "402": {
+            "description": "Payment required (x402)."
+          },
+          "502": {
+            "description": "Upstream failure; not charged."
+          }
+        },
+        "x-payment-info": {
+          "protocol": "x402",
+          "price": "0.001",
+          "network": "eip155:8453",
+          "asset": "USDC"
+        }
+      }
+    },
+    "/crypto-price": {
+      "post": {
+        "operationId": "getCryptoPrice",
+        "summary": "Use when an agent needs the current price of a crypto asset",
+        "description": "Use when an agent needs the current price of a crypto asset: by symbol (BTC, ETH, SOL...) with 24h change, high, low and volume, or any token by contract address and chain (Base, Ethereum, Solana, BSC, Arbitrum, Polygon...). Under 1 s. Price: $0.002 per call via x402 (USDC on Base).",
+        "tags": [
+          "crypto",
+          "price",
+          "bitcoin"
+        ],
+        "security": [
+          {
+            "x402": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "symbol": {
+                    "type": "string",
+                    "description": "Asset symbol, e.g. BTC"
+                  },
+                  "quote": {
+                    "type": "string",
+                    "description": "Quote currency (default USD)"
+                  },
+                  "address": {
+                    "type": "string",
+                    "description": "Token contract address (instead of symbol)"
+                  },
+                  "chain": {
+                    "type": "string",
+                    "description": "Chain for address: base, ethereum, solana, bsc, arbitrum, polygon, optimism, avalanche"
+                  }
+                },
+                "required": []
+              },
+              "example": {
+                "symbol": "ETH",
+                "quote": "USD"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "symbol": {},
+                    "quote": {},
+                    "price": {},
+                    "change24hPct": {},
+                    "high24h": {},
+                    "low24h": {},
+                    "volume24h": {},
+                    "source": {}
+                  }
+                },
+                "example": {
+                  "symbol": "ETH",
+                  "quote": "USD",
+                  "price": 3412.55,
+                  "change24hPct": 2.31,
+                  "high24h": 3450.1,
+                  "low24h": 3301.7,
+                  "volume24h": 182345.2,
+                  "source": "Coinbase"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid URL."
+          },
+          "402": {
+            "description": "Payment required (x402)."
+          },
+          "502": {
+            "description": "Upstream failure; not charged."
+          }
+        },
+        "x-payment-info": {
+          "protocol": "x402",
+          "price": "0.002",
+          "network": "eip155:8453",
+          "asset": "USDC"
+        }
+      }
+    },
+    "/gas-price": {
+      "post": {
+        "operationId": "getGasPrice",
+        "summary": "Use when an agent is about to send an on-chain transaction and needs current gas prices or",
+        "description": "Use when an agent is about to send an on-chain transaction and needs current gas prices or the cost of a transfer. Live gas price in gwei and the USD cost of a simple transfer on Ethereum, Base, Arbitrum, Optimism, Polygon, BSC and Avalanche (one chain or all). Under 2 s. Price: $0.001 per call via x402 (USDC on Base).",
+        "tags": [
+          "gas",
+          "gas-price",
+          "ethereum"
+        ],
+        "security": [
+          {
+            "x402": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "chain": {
+                    "type": "string",
+                    "description": "ethereum, base, arbitrum, optimism, polygon, bsc, avalanche, or all (default)"
+                  }
+                },
+                "required": []
+              },
+              "example": {
+                "chain": "base"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "chains": {}
+                  }
+                },
+                "example": {
+                  "chains": [
+                    {
+                      "chain": "base",
+                      "gasPriceGwei": 0.012,
+                      "transferCostUsd": 0.0009,
+                      "nativePriceUsd": 3412.5
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid URL."
+          },
+          "402": {
+            "description": "Payment required (x402)."
+          },
+          "502": {
+            "description": "Upstream failure; not charged."
+          }
+        },
+        "x-payment-info": {
+          "protocol": "x402",
+          "price": "0.001",
+          "network": "eip155:8453",
+          "asset": "USDC"
+        }
+      }
+    },
+    "/prediction-markets": {
+      "post": {
+        "operationId": "getPredictionMarkets",
+        "summary": "Use when an agent needs live crowd odds on a future event (elections, crypto prices, sport",
+        "description": "Use when an agent needs live crowd odds on a future event (elections, crypto prices, sports, macro, tech). Searches active Polymarket markets and returns each question with outcome probabilities, 24h volume, liquidity and end date; without a query returns the most traded markets. Under 2 s. Price: $0.005 per call via x402 (USDC on Base).",
+        "tags": [
+          "prediction-markets",
+          "polymarket",
+          "odds"
+        ],
+        "security": [
+          {
+            "x402": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "query": {
+                    "type": "string",
+                    "description": "Keywords (optional)"
+                  },
+                  "limit": {
+                    "type": "number",
+                    "description": "Max markets (1-25, default 10)"
+                  }
+                },
+                "required": []
+              },
+              "example": {
+                "query": "bitcoin",
+                "limit": 5
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "query": {},
+                    "markets": {}
+                  }
+                },
+                "example": {
+                  "query": "bitcoin",
+                  "markets": [
+                    {
+                      "question": "Will Bitcoin reach $150k by December 31?",
+                      "outcomes": [
+                        {
+                          "name": "Yes",
+                          "probability": 0.23
+                        },
+                        {
+                          "name": "No",
+                          "probability": 0.77
+                        }
+                      ],
+                      "volume24hUsd": 1250000,
+                      "liquidityUsd": 830000,
+                      "endDate": "2026-12-31",
+                      "url": "https://polymarket.com/event/..."
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid URL."
+          },
+          "402": {
+            "description": "Payment required (x402)."
+          },
+          "502": {
+            "description": "Upstream failure; not charged."
+          }
+        },
+        "x-payment-info": {
+          "protocol": "x402",
+          "price": "0.005",
+          "network": "eip155:8453",
+          "asset": "USDC"
+        }
+      }
+    },
+    "/news": {
+      "post": {
+        "operationId": "getNews",
+        "summary": "Use when an agent needs the latest news about a company, person, token, place or topic",
+        "description": "Use when an agent needs the latest news about a company, person, token, place or topic. Returns recent headlines with source, link and publish time from news search, in a chosen language and country. Under 2 s. Price: $0.005 per call via x402 (USDC on Base).",
+        "tags": [
+          "news",
+          "headlines",
+          "current-events"
+        ],
+        "security": [
+          {
+            "x402": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "query": {
+                    "type": "string",
+                    "description": "Search terms"
+                  },
+                  "lang": {
+                    "type": "string",
+                    "description": "Language code (default en)"
+                  },
+                  "country": {
+                    "type": "string",
+                    "description": "Country code (default US)"
+                  },
+                  "limit": {
+                    "type": "number",
+                    "description": "Max items (1-30, default 10)"
+                  }
+                },
+                "required": [
+                  "query"
+                ]
+              },
+              "example": {
+                "query": "Coinbase x402",
+                "limit": 10
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "query": {},
+                    "items": {}
+                  }
+                },
+                "example": {
+                  "query": "Coinbase x402",
+                  "items": [
+                    {
+                      "title": "Coinbase expands x402 payments",
+                      "source": "CoinDesk",
+                      "link": "https://...",
+                      "published": "2026-12-03T14:02:00Z"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid URL."
+          },
+          "402": {
+            "description": "Payment required (x402)."
+          },
+          "502": {
+            "description": "Upstream failure; not charged."
+          }
+        },
+        "x-payment-info": {
+          "protocol": "x402",
+          "price": "0.005",
+          "network": "eip155:8453",
+          "asset": "USDC"
+        }
+      }
+    },
+    "/wikipedia": {
+      "post": {
+        "operationId": "getWikipedia",
+        "summary": "Use when an agent needs a quick, reliable summary of a person, company, place or concept",
+        "description": "Use when an agent needs a quick, reliable summary of a person, company, place or concept. Returns the Wikipedia summary, description, image and page link (best match for the query), in any language. Under 1 s. Price: $0.001 per call via x402 (USDC on Base).",
+        "tags": [
+          "wikipedia",
+          "knowledge",
+          "summary"
+        ],
+        "security": [
+          {
+            "x402": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "query": {
+                    "type": "string"
+                  },
+                  "lang": {
+                    "type": "string",
+                    "description": "Wikipedia language (default en)"
+                  }
+                },
+                "required": [
+                  "query"
+                ]
+              },
+              "example": {
+                "query": "Stripe (company)"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "title": {},
+                    "description": {},
+                    "extract": {},
+                    "url": {},
+                    "image": {}
+                  }
+                },
+                "example": {
+                  "title": "Stripe, Inc.",
+                  "description": "Irish-American financial services company",
+                  "extract": "Stripe, Inc. is an Irish-American multinational financial services...",
+                  "url": "https://en.wikipedia.org/wiki/Stripe,_Inc.",
+                  "image": "https://upload.wikimedia.org/..."
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid URL."
+          },
+          "402": {
+            "description": "Payment required (x402)."
+          },
+          "502": {
+            "description": "Upstream failure; not charged."
+          }
+        },
+        "x-payment-info": {
+          "protocol": "x402",
+          "price": "0.001",
+          "network": "eip155:8453",
+          "asset": "USDC"
+        }
+      }
+    },
+    "/domain-available": {
+      "post": {
+        "operationId": "getDomainAvailable",
+        "summary": "Use when an agent is naming a product, company or project and needs to know if a domain is",
+        "description": "Use when an agent is naming a product, company or project and needs to know if a domain is free to register. Checks registration (RDAP) and DNS for the domain and, optionally, the same name on other TLDs (.com .io .ai .co .dev .app...). Under 3 s. Price: $0.002 per call via x402 (USDC on Base).",
+        "tags": [
+          "domain",
+          "domain-availability",
+          "naming"
+        ],
+        "security": [
+          {
+            "x402": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "domain": {
+                    "type": "string",
+                    "description": "Domain name, e.g. example.com"
+                  },
+                  "alternatives": {
+                    "type": "boolean",
+                    "description": "Also check .com .io .ai .co .dev .app .xyz .net"
+                  }
+                },
+                "required": [
+                  "domain"
+                ]
+              },
+              "example": {
+                "domain": "myagentshop.com",
+                "alternatives": true
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "domain": {},
+                    "available": {},
+                    "alternatives": {}
+                  }
+                },
+                "example": {
+                  "domain": "myagentshop.com",
+                  "available": true,
+                  "alternatives": [
+                    {
+                      "domain": "myagentshop.io",
+                      "available": false
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid URL."
+          },
+          "402": {
+            "description": "Payment required (x402)."
+          },
+          "502": {
+            "description": "Upstream failure; not charged."
+          }
+        },
+        "x-payment-info": {
+          "protocol": "x402",
+          "price": "0.002",
+          "network": "eip155:8453",
+          "asset": "USDC"
+        }
+      }
+    },
+    "/ens": {
+      "post": {
+        "operationId": "getEns",
+        "summary": "Use when an agent sees an ENS name (vitalik.eth) and needs the wallet address, or has an a",
+        "description": "Use when an agent sees an ENS name (vitalik.eth) and needs the wallet address, or has an address and wants its ENS name and avatar, before sending funds or labeling a wallet. Forward and reverse resolution. Under 2 s. Price: $0.002 per call via x402 (USDC on Base).",
+        "tags": [
+          "ens",
+          "ethereum",
+          "wallet"
+        ],
+        "security": [
+          {
+            "x402": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "description": "ENS name (e.g. vitalik.eth) or 0x address"
+                  }
+                },
+                "required": [
+                  "name"
+                ]
+              },
+              "example": {
+                "name": "vitalik.eth"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "input": {},
+                    "name": {},
+                    "address": {},
+                    "avatar": {}
+                  }
+                },
+                "example": {
+                  "input": "vitalik.eth",
+                  "name": "vitalik.eth",
+                  "address": "0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045",
+                  "avatar": "https://..."
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid URL."
+          },
+          "402": {
+            "description": "Payment required (x402)."
+          },
+          "502": {
+            "description": "Upstream failure; not charged."
+          }
+        },
+        "x-payment-info": {
+          "protocol": "x402",
+          "price": "0.002",
+          "network": "eip155:8453",
+          "asset": "USDC"
+        }
+      }
+    },
+    "/qr-code": {
+      "post": {
+        "operationId": "getQrCode",
+        "summary": "Use when an agent needs a QR code for a link, payment address, Wi-Fi login or any text (ti",
+        "description": "Use when an agent needs a QR code for a link, payment address, Wi-Fi login or any text (tickets, flyers, invoices, crypto payments). Returns an SVG and a data URI ready to embed. Instant. Price: $0.001 per call via x402 (USDC on Base).",
+        "tags": [
+          "qr-code",
+          "qr",
+          "generator"
+        ],
+        "security": [
+          {
+            "x402": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "text": {
+                    "type": "string",
+                    "description": "Content to encode (max 1,500 chars)"
+                  },
+                  "size": {
+                    "type": "number",
+                    "description": "Approximate size in px (default 256)"
+                  }
+                },
+                "required": [
+                  "text"
+                ]
+              },
+              "example": {
+                "text": "https://www.aypiai.online",
+                "size": 256
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "text": {},
+                    "svg": {},
+                    "dataUri": {}
+                  }
+                },
+                "example": {
+                  "text": "https://www.aypiai.online",
+                  "svg": "<svg ...>",
+                  "dataUri": "data:image/svg+xml;base64,..."
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid URL."
+          },
+          "402": {
+            "description": "Payment required (x402)."
+          },
+          "502": {
+            "description": "Upstream failure; not charged."
+          }
+        },
+        "x-payment-info": {
+          "protocol": "x402",
+          "price": "0.001",
+          "network": "eip155:8453",
+          "asset": "USDC"
+        }
+      }
+    },
+    "/holidays": {
+      "post": {
+        "operationId": "getHolidays",
+        "summary": "Use when an agent schedules meetings, deliveries or campaigns and must avoid public holida",
+        "description": "Use when an agent schedules meetings, deliveries or campaigns and must avoid public holidays. Lists a country's public holidays for a year (or the next upcoming ones) with local names and dates, 100+ countries. Under 1 s. Price: $0.001 per call via x402 (USDC on Base).",
+        "tags": [
+          "holidays",
+          "calendar",
+          "scheduling"
+        ],
+        "security": [
+          {
+            "x402": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "country": {
+                    "type": "string",
+                    "description": "ISO country code, e.g. US, FR, IE"
+                  },
+                  "year": {
+                    "type": "number",
+                    "description": "Year (default: next upcoming holidays)"
+                  }
+                },
+                "required": [
+                  "country"
+                ]
+              },
+              "example": {
+                "country": "IE",
+                "year": 2027
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "country": {},
+                    "year": {},
+                    "holidays": {}
+                  }
+                },
+                "example": {
+                  "country": "IE",
+                  "year": 2027,
+                  "holidays": [
+                    {
+                      "date": "2027-01-01",
+                      "name": "New Year's Day",
+                      "localName": "Lá Caille"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid URL."
+          },
+          "402": {
+            "description": "Payment required (x402)."
+          },
+          "502": {
+            "description": "Upstream failure; not charged."
+          }
+        },
+        "x-payment-info": {
+          "protocol": "x402",
+          "price": "0.001",
+          "network": "eip155:8453",
+          "asset": "USDC"
+        }
+      }
+    },
+    "/ip-info": {
+      "post": {
+        "operationId": "getIpInfo",
+        "summary": "Use when an agent needs to know where an IP address is and who runs it (fraud checks, logs",
+        "description": "Use when an agent needs to know where an IP address is and who runs it (fraud checks, logs, geo-targeting, abuse reports). Country, region, city, coordinates, timezone, ISP/organization and ASN. Under 1 s. Price: $0.002 per call via x402 (USDC on Base).",
+        "tags": [
+          "ip",
+          "geolocation",
+          "ip-lookup"
+        ],
+        "security": [
+          {
+            "x402": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "ip": {
+                    "type": "string",
+                    "description": "IPv4 or IPv6 address"
+                  }
+                },
+                "required": [
+                  "ip"
+                ]
+              },
+              "example": {
+                "ip": "8.8.8.8"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "ip": {},
+                    "country": {},
+                    "countryCode": {},
+                    "region": {},
+                    "city": {},
+                    "latitude": {},
+                    "longitude": {},
+                    "timezone": {},
+                    "isp": {},
+                    "asn": {}
+                  }
+                },
+                "example": {
+                  "ip": "8.8.8.8",
+                  "country": "United States",
+                  "countryCode": "US",
+                  "region": "California",
+                  "city": "Mountain View",
+                  "latitude": 37.39,
+                  "longitude": -122.08,
+                  "timezone": "America/Los_Angeles",
+                  "isp": "Google LLC",
+                  "asn": 15169
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid URL."
+          },
+          "402": {
+            "description": "Payment required (x402)."
+          },
+          "502": {
+            "description": "Upstream failure; not charged."
+          }
+        },
+        "x-payment-info": {
+          "protocol": "x402",
+          "price": "0.002",
           "network": "eip155:8453",
           "asset": "USDC"
         }
