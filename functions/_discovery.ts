@@ -103,7 +103,18 @@ const mcpServerCard = () => ({
   ],
 });
 
+const pricing = () => ({
+  name: NAME,
+  currency: "USD",
+  payment: ["x402 (USDC on Base)", "card credits: https://www.aypiai.online/credits", `MCP free tier: ${FREE_PER_DAY} calls/day on tools priced $0.005 or less`],
+  tools: SERVICES.map((s) => ({ id: toolName(s), endpoint: `${SITE}${s.path}`, method: "POST", priceUsd: Number(s.priceUsd), freeTier: FREE_RUNNERS.has(s.path), description: shortTitle(s) })),
+});
+
 const DOCS: Record<string, () => unknown> = {
+  "/.well-known/x402-resources": x402Doc,
+  "/api/pricing": pricing,
+  "/api/models": pricing,
+  "/api/health": () => ({ status: "ok", tools: SERVICES.length, mcp: `${SITE}/mcp`, time: new Date().toISOString() }),
   "/.well-known/x402": x402Doc,
   "/x402.json": x402Doc,
   "/discovery/resources": x402Doc,

@@ -68,5 +68,20 @@
   <url><loc>https://www.aypiai.online/tools/qr-code</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
   <url><loc>https://www.aypiai.online/tools/holidays</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
   <url><loc>https://www.aypiai.online/tools/ip-info</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://www.aypiai.online/tools/bitcoin</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://www.aypiai.online/tools/package-check</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://www.aypiai.online/tools/sec-filings</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://www.aypiai.online/tools/papers</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://www.aypiai.online/tools/defi</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://www.aypiai.online/tools/funding-rates</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://www.aypiai.online/tools/fear-greed</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://www.aypiai.online/tools/wallet-balance</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://www.aypiai.online/tools/tx-status</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://www.aypiai.online/tools/drug-info</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://www.aypiai.online/tools/barcode</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://www.aypiai.online/tools/ssl-cert</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://www.aypiai.online/tools/stablecoins</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://www.aypiai.online/tools/hacker-news</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://www.aypiai.online/tools/economy</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
   <url><loc>https://www.aypiai.online/terms</loc><changefreq>yearly</changefreq><priority>0.2</priority></url>
 </urlset>

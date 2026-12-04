@@ -5,6 +5,7 @@ import { UpstreamError } from "./_shared";
 import { MICRO } from "./_micro";
 import { EXTRA } from "./_extra";
 import { MORE } from "./_more";
+import { GAPS } from "./_gaps";
 export { UpstreamError };
 
 type Shot = { imageUrl: string; base64: string; bytes: number };
@@ -369,4 +370,4 @@ function agentFirst(d: ServiceDef): ServiceDef {
   return { ...d, priceUsd: price, description: desc.slice(0, MAX_DESC) };
 }
 
-export const SERVICES: ServiceDef[] = [...CORE_SERVICES, ...MICRO.map((m) => m.def), ...EXTRA.map((m) => m.def), ...MORE.map((m) => m.def)].map(agentFirst);
+export const SERVICES: ServiceDef[] = [...CORE_SERVICES, ...MICRO.map((m) => m.def), ...EXTRA.map((m) => m.def), ...MORE.map((m) => m.def), ...GAPS.map((m) => m.def)].map(agentFirst);

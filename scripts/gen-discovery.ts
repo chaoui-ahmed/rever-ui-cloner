@@ -69,11 +69,12 @@ const groups: [string, string[]][] = [
   ["Companies and leads", ["company-info", "contacts", "social-links", "tech-stack", "trackers"]],
   ["SEO and site audits", ["seo-audit", "ai-readiness", "broken-links", "sitemap", "robots", "page-weight", "redirects"]],
   ["Security, domain and network", ["security-headers", "https-check", "dns", "email-security", "domain-whois", "wayback", "headers", "status"]],
-  ["Crypto", ["token-check", "wallet-risk", "crypto-site-check"]],
+  ["Crypto", ["token-check", "wallet-risk", "crypto-site-check", "wallet-balance", "tx-status", "bitcoin", "funding-rates", "fear-greed", "stablecoins", "defi"]],
   ["Verify and screen", ["url-safety", "email-verify", "phone-validate", "ip-info"]],
   ["Markets and money", ["crypto-price", "gas-price", "prediction-markets", "fx-rate", "ens"]],
   ["World data", ["weather", "air-quality", "geocode", "holidays", "news", "wikipedia"]],
-  ["Builders", ["domain-available", "qr-code"]],
+  ["Builders", ["domain-available", "qr-code", "package-check", "ssl-cert"]],
+  ["Research and finance", ["sec-filings", "papers", "economy", "hacker-news", "drug-info", "barcode"]],
   ["Design and visuals", ["generate-prompt", "design-tokens", "brand-kit", "screenshot"]],
 ];
 const byName = new Map(SERVICES.map((s) => [s.path.replace("/api/", ""), s]));

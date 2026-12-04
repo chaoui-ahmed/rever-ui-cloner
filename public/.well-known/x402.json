@@ -1,7 +1,7 @@
 {
   "x402Version": 2,
   "name": "Rever",
-  "description": "Website intelligence for AI agents: 58 pay-per-call endpoints ($0.001 to $0.05): scraping, SEO, security, DNS, WHOIS, tech stack, design, screenshots and crypto project trust checks. USDC on Base, no API key.",
+  "description": "Website intelligence for AI agents: 73 pay-per-call endpoints ($0.001 to $0.05): scraping, SEO, security, DNS, WHOIS, tech stack, design, screenshots and crypto project trust checks. USDC on Base, no API key.",
   "website": "https://www.aypiai.online",
   "docs": {
     "llms": "https://www.aypiai.online/llms.txt",
@@ -2319,6 +2319,626 @@
           },
           "required": [
             "ip"
+          ]
+        }
+      }
+    },
+    {
+      "resource": "https://www.aypiai.online/api/bitcoin",
+      "method": "POST",
+      "scheme": "exact",
+      "price": "$0.002",
+      "amount": "2000",
+      "description": "Use when an agent sends, receives or monitors Bitcoin. Recommended fees in sat/vB (fastest, 30 min, 1 h, economy) with the USD cost of a typical transaction, mempool size and block height; plus, when given, an address balance and transaction count, or a transaction's confirmation status. Under 2 s.",
+      "tags": [
+        "bitcoin",
+        "btc",
+        "fees",
+        "mempool",
+        "address-balance",
+        "transaction-status",
+        "crypto",
+        "lightning"
+      ],
+      "input": {
+        "contentType": "application/json",
+        "example": {
+          "address": "bc1qxy2kgdygjrsqtzq2n0yrf2493p83kkfjhx0wlh"
+        },
+        "schema": {
+          "type": "object",
+          "properties": {
+            "address": {
+              "type": "string",
+              "description": "Optional Bitcoin address"
+            },
+            "txid": {
+              "type": "string",
+              "description": "Optional transaction id"
+            }
+          },
+          "required": []
+        }
+      }
+    },
+    {
+      "resource": "https://www.aypiai.online/api/package-check",
+      "method": "POST",
+      "scheme": "exact",
+      "price": "$0.003",
+      "amount": "3000",
+      "description": "Use when a coding agent is about to install or upgrade a dependency. For an npm, PyPI, crates.io or Go package: latest version, license, last release date, weekly downloads (npm), deprecation, repository, and known security vulnerabilities (OSV, with severity and fixed version) for the latest or a given version, with a verdict. Under 2 s.",
+      "tags": [
+        "npm",
+        "pypi",
+        "dependencies",
+        "security",
+        "vulnerabilities",
+        "cve",
+        "supply-chain",
+        "coding-agent"
+      ],
+      "input": {
+        "contentType": "application/json",
+        "example": {
+          "ecosystem": "npm",
+          "name": "lodash",
+          "version": "4.17.15"
+        },
+        "schema": {
+          "type": "object",
+          "properties": {
+            "ecosystem": {
+              "type": "string",
+              "description": "npm (default), pypi, crates or go"
+            },
+            "name": {
+              "type": "string"
+            },
+            "version": {
+              "type": "string",
+              "description": "Optional version (default latest)"
+            }
+          },
+          "required": [
+            "name"
+          ]
+        }
+      }
+    },
+    {
+      "resource": "https://www.aypiai.online/api/sec-filings",
+      "method": "POST",
+      "scheme": "exact",
+      "price": "$0.005",
+      "amount": "5000",
+      "description": "Use when an agent researches a US public company: by ticker or name, returns its SEC identity (CIK, exchange, industry), the latest filings (10-K, 10-Q, 8-K, S-1, Form 4...) with dates and direct links, and key numbers (revenue, net income, assets, liabilities, cash, shares) from the latest annual report. Under 2 s.",
+      "tags": [
+        "sec",
+        "edgar",
+        "filings",
+        "10-k",
+        "8-k",
+        "stocks",
+        "fundamentals",
+        "finance",
+        "investing"
+      ],
+      "input": {
+        "contentType": "application/json",
+        "example": {
+          "ticker": "AAPL",
+          "forms": "10-K,8-K",
+          "limit": 5
+        },
+        "schema": {
+          "type": "object",
+          "properties": {
+            "ticker": {
+              "type": "string",
+              "description": "Ticker or company name"
+            },
+            "forms": {
+              "type": "string",
+              "description": "Optional filter, e.g. 10-K,10-Q,8-K"
+            },
+            "limit": {
+              "type": "number",
+              "description": "Max filings (1-40, default 10)"
+            }
+          },
+          "required": [
+            "ticker"
+          ]
+        }
+      }
+    },
+    {
+      "resource": "https://www.aypiai.online/api/papers",
+      "method": "POST",
+      "scheme": "exact",
+      "price": "$0.003",
+      "amount": "3000",
+      "description": "Use when an agent needs scientific or technical papers on a topic or by an author. Searches arXiv (most relevant or newest) and returns titles, authors, abstract, categories, dates and PDF links; or looks up a DOI for its metadata, journal and citation count. Under 3 s.",
+      "tags": [
+        "research",
+        "papers",
+        "arxiv",
+        "academic",
+        "science",
+        "doi",
+        "literature",
+        "ai-research"
+      ],
+      "input": {
+        "contentType": "application/json",
+        "example": {
+          "query": "speculative decoding",
+          "limit": 5,
+          "sort": "newest"
+        },
+        "schema": {
+          "type": "object",
+          "properties": {
+            "query": {
+              "type": "string"
+            },
+            "author": {
+              "type": "string"
+            },
+            "doi": {
+              "type": "string",
+              "description": "Look up one DOI instead"
+            },
+            "sort": {
+              "type": "string",
+              "description": "relevance (default) or newest"
+            },
+            "limit": {
+              "type": "number",
+              "description": "1-25, default 10"
+            }
+          },
+          "required": []
+        }
+      }
+    },
+    {
+      "resource": "https://www.aypiai.online/api/defi",
+      "method": "POST",
+      "scheme": "exact",
+      "price": "$0.003",
+      "amount": "3000",
+      "description": "Use when an agent researches DeFi: a protocol's TVL with 1-day and 7-day change, chains and category; the best yields (APY) for a token or chain filtered by minimum pool TVL and stablecoin-only; or the top protocols by TVL, overall or on one chain. Under 2 s.",
+      "tags": [
+        "defi",
+        "tvl",
+        "yield",
+        "apy",
+        "protocols",
+        "staking",
+        "lending",
+        "crypto"
+      ],
+      "input": {
+        "contentType": "application/json",
+        "example": {
+          "mode": "yields",
+          "token": "USDC",
+          "chain": "base",
+          "minTvlUsd": 1000000
+        },
+        "schema": {
+          "type": "object",
+          "properties": {
+            "mode": {
+              "type": "string",
+              "description": "protocol, yields or top (default top)"
+            },
+            "protocol": {
+              "type": "string"
+            },
+            "token": {
+              "type": "string",
+              "description": "Token symbol for yields, e.g. USDC"
+            },
+            "chain": {
+              "type": "string"
+            },
+            "minTvlUsd": {
+              "type": "number",
+              "description": "Yields: minimum pool TVL (default 1,000,000)"
+            },
+            "stableOnly": {
+              "type": "boolean"
+            },
+            "limit": {
+              "type": "number",
+              "description": "1-30, default 10"
+            }
+          },
+          "required": []
+        }
+      }
+    },
+    {
+      "resource": "https://www.aypiai.online/api/funding-rates",
+      "method": "POST",
+      "scheme": "exact",
+      "price": "$0.003",
+      "amount": "3000",
+      "description": "Use when a trading agent needs perpetual futures data: current funding rate (hourly and annualized), open interest, mark and oracle price, premium, max leverage and 24h volume for one coin or all markets, ranked by open interest, funding or volume. Data from Hyperliquid, the largest on-chain perp exchange. Under 2 s.",
+      "tags": [
+        "funding-rate",
+        "perpetuals",
+        "perps",
+        "open-interest",
+        "derivatives",
+        "trading",
+        "hyperliquid",
+        "crypto"
+      ],
+      "input": {
+        "contentType": "application/json",
+        "example": {
+          "coin": "ETH"
+        },
+        "schema": {
+          "type": "object",
+          "properties": {
+            "coin": {
+              "type": "string",
+              "description": "Optional coin, e.g. BTC (default: all markets)"
+            },
+            "sort": {
+              "type": "string",
+              "description": "openInterest (default), funding or volume"
+            },
+            "limit": {
+              "type": "number",
+              "description": "1-50, default 15"
+            }
+          },
+          "required": []
+        }
+      }
+    },
+    {
+      "resource": "https://www.aypiai.online/api/fear-greed",
+      "method": "POST",
+      "scheme": "exact",
+      "price": "$0.001",
+      "amount": "1000",
+      "description": "Use when an agent wants the crypto market mood before trading or writing about markets. The Crypto Fear & Greed Index (0-100) with its label, change versus yesterday, last week and last month, up to 90 days of history, plus BTC and ETH 24h moves. Under 1 s.",
+      "tags": [
+        "fear-and-greed",
+        "sentiment",
+        "crypto",
+        "market-mood",
+        "bitcoin",
+        "trading",
+        "indicator"
+      ],
+      "input": {
+        "contentType": "application/json",
+        "example": {},
+        "schema": {
+          "type": "object",
+          "properties": {
+            "days": {
+              "type": "number",
+              "description": "History length (1-90, default 30)"
+            }
+          },
+          "required": []
+        }
+      }
+    },
+    {
+      "resource": "https://www.aypiai.online/api/wallet-balance",
+      "method": "POST",
+      "scheme": "exact",
+      "price": "$0.002",
+      "amount": "2000",
+      "description": "Use when an agent needs what an EVM wallet holds before paying, trading or reporting. Native coin plus USDC and USDT balances with USD values and a total, on Ethereum, Base, Arbitrum, Optimism, Polygon, BSC and Avalanche (one chain or all), and the wallet's transaction count per chain. Under 3 s.",
+      "tags": [
+        "wallet",
+        "balance",
+        "portfolio",
+        "usdc",
+        "evm",
+        "base",
+        "ethereum",
+        "crypto"
+      ],
+      "input": {
+        "contentType": "application/json",
+        "example": {
+          "address": "0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045",
+          "chain": "base"
+        },
+        "schema": {
+          "type": "object",
+          "properties": {
+            "address": {
+              "type": "string",
+              "description": "EVM address"
+            },
+            "chain": {
+              "type": "string",
+              "description": "One chain or all (default)"
+            }
+          },
+          "required": [
+            "address"
+          ]
+        }
+      }
+    },
+    {
+      "resource": "https://www.aypiai.online/api/tx-status",
+      "method": "POST",
+      "scheme": "exact",
+      "price": "$0.002",
+      "amount": "2000",
+      "description": "Use when an agent sent or received an on-chain payment and must confirm it. For an EVM transaction hash: success or failure, confirmations, block time, from/to, value, gas used and fee in USD, and every token transfer decoded (USDC, USDT, any ERC-20 with symbol and amount). Auto-detects the chain across 7 networks. Under 3 s.",
+      "tags": [
+        "transaction",
+        "tx-status",
+        "receipt",
+        "payment-confirmation",
+        "evm",
+        "base",
+        "usdc",
+        "crypto"
+      ],
+      "input": {
+        "contentType": "application/json",
+        "example": {
+          "hash": "0xd08cbabe2f7a972de5a02c0c1f9d5aa9c2e08d7798d4903b3ec581053ac3ea42",
+          "chain": "base"
+        },
+        "schema": {
+          "type": "object",
+          "properties": {
+            "hash": {
+              "type": "string",
+              "description": "Transaction hash (0x + 64 hex)"
+            },
+            "chain": {
+              "type": "string",
+              "description": "Optional; auto-detected"
+            }
+          },
+          "required": [
+            "hash"
+          ]
+        }
+      }
+    },
+    {
+      "resource": "https://www.aypiai.online/api/drug-info",
+      "method": "POST",
+      "scheme": "exact",
+      "price": "$0.005",
+      "amount": "5000",
+      "description": "Use when an agent needs official US drug information: for a brand or generic name, the FDA label essentials (indications, dosage summary, warnings, contraindications, interactions, active ingredients, manufacturer), recent recalls, and the most reported adverse reactions. Informational, not medical advice. Under 3 s.",
+      "tags": [
+        "drugs",
+        "fda",
+        "medication",
+        "drug-label",
+        "recalls",
+        "adverse-events",
+        "health",
+        "pharma"
+      ],
+      "input": {
+        "contentType": "application/json",
+        "example": {
+          "name": "ibuprofen"
+        },
+        "schema": {
+          "type": "object",
+          "properties": {
+            "name": {
+              "type": "string",
+              "description": "Brand or generic drug name"
+            }
+          },
+          "required": [
+            "name"
+          ]
+        }
+      }
+    },
+    {
+      "resource": "https://www.aypiai.online/api/barcode",
+      "method": "POST",
+      "scheme": "exact",
+      "price": "$0.002",
+      "amount": "2000",
+      "description": "Use when an agent has a product barcode (EAN/UPC) or product name and needs what it is: name, brand, quantity, categories, ingredients, allergens, Nutri-Score, NOVA processing level, nutrition per 100 g and image. Food, drinks and cosmetics, worldwide. Under 2 s.",
+      "tags": [
+        "barcode",
+        "ean",
+        "upc",
+        "product-lookup",
+        "food",
+        "nutrition",
+        "allergens",
+        "retail"
+      ],
+      "input": {
+        "contentType": "application/json",
+        "example": {
+          "barcode": "3017620422003"
+        },
+        "schema": {
+          "type": "object",
+          "properties": {
+            "barcode": {
+              "type": "string",
+              "description": "EAN-13, EAN-8 or UPC"
+            },
+            "query": {
+              "type": "string",
+              "description": "Or search by product name"
+            }
+          },
+          "required": []
+        }
+      }
+    },
+    {
+      "resource": "https://www.aypiai.online/api/ssl-cert",
+      "method": "POST",
+      "scheme": "exact",
+      "price": "$0.002",
+      "amount": "2000",
+      "description": "Use when an agent checks a domain's TLS/SSL certificates (security audits, phishing checks, expiry monitoring). From public Certificate Transparency logs: the current certificate's issuer, validity dates and days left, covered names, how many certificates were issued recently, and the subdomains they reveal. Under 5 s.",
+      "tags": [
+        "ssl",
+        "tls",
+        "certificate",
+        "expiry",
+        "certificate-transparency",
+        "subdomains",
+        "security",
+        "monitoring"
+      ],
+      "input": {
+        "contentType": "application/json",
+        "example": {
+          "domain": "stripe.com"
+        },
+        "schema": {
+          "type": "object",
+          "properties": {
+            "domain": {
+              "type": "string",
+              "description": "Domain, e.g. example.com"
+            }
+          },
+          "required": [
+            "domain"
+          ]
+        }
+      }
+    },
+    {
+      "resource": "https://www.aypiai.online/api/stablecoins",
+      "method": "POST",
+      "scheme": "exact",
+      "price": "$0.002",
+      "amount": "2000",
+      "description": "Use when an agent holds, accepts or routes stablecoins and must check they are safe. Current price and peg deviation for the top stablecoins (USDT, USDC, DAI, USDe...), supply and 7-day supply change, peg mechanism, number of chains and a depeg alert flag; or one coin by symbol. Under 2 s.",
+      "tags": [
+        "stablecoins",
+        "depeg",
+        "usdc",
+        "usdt",
+        "peg-monitor",
+        "crypto",
+        "risk",
+        "defi"
+      ],
+      "input": {
+        "contentType": "application/json",
+        "example": {
+          "symbol": "USDC"
+        },
+        "schema": {
+          "type": "object",
+          "properties": {
+            "symbol": {
+              "type": "string",
+              "description": "Optional symbol (default: top 15)"
+            }
+          },
+          "required": []
+        }
+      }
+    },
+    {
+      "resource": "https://www.aypiai.online/api/hacker-news",
+      "method": "POST",
+      "scheme": "exact",
+      "price": "$0.002",
+      "amount": "2000",
+      "description": "Use when an agent tracks what developers and founders are discussing: the current Hacker News front page, or a keyword search of stories (most popular or newest), with points, comment count, author, date and links. Under 2 s.",
+      "tags": [
+        "hacker-news",
+        "tech-news",
+        "startups",
+        "developers",
+        "trends",
+        "monitoring",
+        "research"
+      ],
+      "input": {
+        "contentType": "application/json",
+        "example": {
+          "query": "x402",
+          "sort": "newest",
+          "limit": 5
+        },
+        "schema": {
+          "type": "object",
+          "properties": {
+            "query": {
+              "type": "string",
+              "description": "Optional search (default: front page)"
+            },
+            "sort": {
+              "type": "string",
+              "description": "popular (default) or newest"
+            },
+            "limit": {
+              "type": "number",
+              "description": "1-30, default 10"
+            }
+          },
+          "required": []
+        }
+      }
+    },
+    {
+      "resource": "https://www.aypiai.online/api/economy",
+      "method": "POST",
+      "scheme": "exact",
+      "price": "$0.003",
+      "amount": "3000",
+      "description": "Use when an agent needs macroeconomic facts about a country: GDP and GDP per capita, growth, inflation, unemployment, population, government debt, current account, exports and FDI, with latest values and a 10-year history, from the World Bank. Any country by ISO code. Under 3 s.",
+      "tags": [
+        "economy",
+        "gdp",
+        "inflation",
+        "unemployment",
+        "macro",
+        "world-bank",
+        "country-data",
+        "research"
+      ],
+      "input": {
+        "contentType": "application/json",
+        "example": {
+          "country": "IE"
+        },
+        "schema": {
+          "type": "object",
+          "properties": {
+            "country": {
+              "type": "string",
+              "description": "ISO 2 or 3 letter code, e.g. FR or FRA"
+            },
+            "indicators": {
+              "type": "string",
+              "description": "Optional subset: gdp,gdpPerCapita,growth,inflation,unemployment,population,debt,currentAccount,exports,fdi"
+            }
+          },
+          "required": [
+            "country"
           ]
         }
       }

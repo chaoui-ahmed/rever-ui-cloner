@@ -1,7 +1,7 @@
 {
   "name": "rever-ui-cloner",
   "title": "Rever",
-  "description": "59 website-intelligence tools for agents. 20 free calls/day on most tools, then $0.001 to $0.05 per call (x402, USDC on Base): page to markdown, contacts, socials, SEO and security audits, DNS, WHOIS, tech stack, crypto project trust check, design tokens, screenshots, UI-recreation prompts.",
+  "description": "74 website-intelligence tools for agents. 20 free calls/day on most tools, then $0.001 to $0.05 per call (x402, USDC on Base): page to markdown, contacts, socials, SEO and security audits, DNS, WHOIS, tech stack, crypto project trust check, design tokens, screenshots, UI-recreation prompts.",
   "version": "4.0.0",
   "repository": "https://github.com/chaoui-ahmed/rever-ui-cloner",
   "documentation": "https://www.aypiai.online/llms-full.txt",
@@ -1185,6 +1185,316 @@
         },
         "required": [
           "ip"
+        ]
+      }
+    },
+    {
+      "name": "bitcoin",
+      "description": "Use when an agent sends, receives or monitors Bitcoin ($0.002)",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "address": {
+            "type": "string",
+            "description": "Optional Bitcoin address"
+          },
+          "txid": {
+            "type": "string",
+            "description": "Optional transaction id"
+          }
+        },
+        "required": []
+      }
+    },
+    {
+      "name": "package_check",
+      "description": "Use when a coding agent is about to install or upgrade a dependency ($0.003)",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "ecosystem": {
+            "type": "string",
+            "description": "npm (default), pypi, crates or go"
+          },
+          "name": {
+            "type": "string"
+          },
+          "version": {
+            "type": "string",
+            "description": "Optional version (default latest)"
+          }
+        },
+        "required": [
+          "name"
+        ]
+      }
+    },
+    {
+      "name": "sec_filings",
+      "description": "Use when an agent researches a US public company ($0.005)",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "ticker": {
+            "type": "string",
+            "description": "Ticker or company name"
+          },
+          "forms": {
+            "type": "string",
+            "description": "Optional filter, e.g. 10-K,10-Q,8-K"
+          },
+          "limit": {
+            "type": "number",
+            "description": "Max filings (1-40, default 10)"
+          }
+        },
+        "required": [
+          "ticker"
+        ]
+      }
+    },
+    {
+      "name": "papers",
+      "description": "Use when an agent needs scientific or technical papers on a topic or by an author ($0.003)",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "query": {
+            "type": "string"
+          },
+          "author": {
+            "type": "string"
+          },
+          "doi": {
+            "type": "string",
+            "description": "Look up one DOI instead"
+          },
+          "sort": {
+            "type": "string",
+            "description": "relevance (default) or newest"
+          },
+          "limit": {
+            "type": "number",
+            "description": "1-25, default 10"
+          }
+        },
+        "required": []
+      }
+    },
+    {
+      "name": "defi",
+      "description": "Use when an agent researches DeFi ($0.003)",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "mode": {
+            "type": "string",
+            "description": "protocol, yields or top (default top)"
+          },
+          "protocol": {
+            "type": "string"
+          },
+          "token": {
+            "type": "string",
+            "description": "Token symbol for yields, e.g. USDC"
+          },
+          "chain": {
+            "type": "string"
+          },
+          "minTvlUsd": {
+            "type": "number",
+            "description": "Yields: minimum pool TVL (default 1,000,000)"
+          },
+          "stableOnly": {
+            "type": "boolean"
+          },
+          "limit": {
+            "type": "number",
+            "description": "1-30, default 10"
+          }
+        },
+        "required": []
+      }
+    },
+    {
+      "name": "funding_rates",
+      "description": "Use when a trading agent needs perpetual futures data ($0.003)",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "coin": {
+            "type": "string",
+            "description": "Optional coin, e.g. BTC (default: all markets)"
+          },
+          "sort": {
+            "type": "string",
+            "description": "openInterest (default), funding or volume"
+          },
+          "limit": {
+            "type": "number",
+            "description": "1-50, default 15"
+          }
+        },
+        "required": []
+      }
+    },
+    {
+      "name": "fear_greed",
+      "description": "Use when an agent wants the crypto market mood before trading or writing about markets ($0.001)",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "days": {
+            "type": "number",
+            "description": "History length (1-90, default 30)"
+          }
+        },
+        "required": []
+      }
+    },
+    {
+      "name": "wallet_balance",
+      "description": "Use when an agent needs what an EVM wallet holds before paying, trading or reporting ($0.002)",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "address": {
+            "type": "string",
+            "description": "EVM address"
+          },
+          "chain": {
+            "type": "string",
+            "description": "One chain or all (default)"
+          }
+        },
+        "required": [
+          "address"
+        ]
+      }
+    },
+    {
+      "name": "tx_status",
+      "description": "Use when an agent sent or received an on-chain payment and must confirm it ($0.002)",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "hash": {
+            "type": "string",
+            "description": "Transaction hash (0x + 64 hex)"
+          },
+          "chain": {
+            "type": "string",
+            "description": "Optional; auto-detected"
+          }
+        },
+        "required": [
+          "hash"
+        ]
+      }
+    },
+    {
+      "name": "drug_info",
+      "description": "Use when an agent needs official US drug information ($0.005)",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Brand or generic drug name"
+          }
+        },
+        "required": [
+          "name"
+        ]
+      }
+    },
+    {
+      "name": "barcode",
+      "description": "Use when an agent has a product barcode (EAN/UPC) or product name and needs what it is ($0.002)",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "barcode": {
+            "type": "string",
+            "description": "EAN-13, EAN-8 or UPC"
+          },
+          "query": {
+            "type": "string",
+            "description": "Or search by product name"
+          }
+        },
+        "required": []
+      }
+    },
+    {
+      "name": "ssl_cert",
+      "description": "Use when an agent checks a domain's TLS/SSL certificates (security audits, phishing checks, expiry monitoring) ($0.002)",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "domain": {
+            "type": "string",
+            "description": "Domain, e.g. example.com"
+          }
+        },
+        "required": [
+          "domain"
+        ]
+      }
+    },
+    {
+      "name": "stablecoins",
+      "description": "Use when an agent holds, accepts or routes stablecoins and must check they are safe ($0.002)",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "symbol": {
+            "type": "string",
+            "description": "Optional symbol (default: top 15)"
+          }
+        },
+        "required": []
+      }
+    },
+    {
+      "name": "hacker_news",
+      "description": "Use when an agent tracks what developers and founders are discussing ($0.002)",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "query": {
+            "type": "string",
+            "description": "Optional search (default: front page)"
+          },
+          "sort": {
+            "type": "string",
+            "description": "popular (default) or newest"
+          },
+          "limit": {
+            "type": "number",
+            "description": "1-30, default 10"
+          }
+        },
+        "required": []
+      }
+    },
+    {
+      "name": "economy",
+      "description": "Use when an agent needs macroeconomic facts about a country ($0.003)",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "country": {
+            "type": "string",
+            "description": "ISO 2 or 3 letter code, e.g. FR or FRA"
+          },
+          "indicators": {
+            "type": "string",
+            "description": "Optional subset: gdp,gdpPerCapita,growth,inflation,unemployment,population,debt,currentAccount,exports,fdi"
+          }
+        },
+        "required": [
+          "country"
         ]
       }
     }

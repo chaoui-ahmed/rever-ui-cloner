@@ -12,6 +12,8 @@ export interface Env {
   /** Coinbase Developer Platform API key, for the x402 facilitator */
   CDP_API_KEY_ID?: string;
   CDP_API_KEY_SECRET?: string;
+  /** Contact for APIs that ask callers to identify themselves (SEC, Crossref, crates.io). Set in Cloudflare. */
+  CONTACT_EMAIL?: string;
 }
 
 export const corsHeaders: Record<string, string> = {

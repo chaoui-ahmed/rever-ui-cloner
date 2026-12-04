@@ -3,8 +3,8 @@
   "info": {
     "title": "Rever API",
     "version": "6.0.0",
-    "summary": "Website intelligence for AI agents: 58 pay-per-call endpoints ($0.001 to $0.05) for scraping, SEO, security, DNS, design and crypto due diligence.",
-    "description": "58 website-analysis endpoints for AI agents, priced $0.001 to $0.05 per call: page to markdown/text, metadata, contacts, social links, sitemap, robots.txt, broken links, SEO and AI-readiness audits, security headers, HTTPS, DNS, email security, WHOIS/RDAP, Wayback history, tech stack, trackers, company info, brand kit, design tokens, screenshots, UI-recreation prompts and a crypto project website trust check. All are POST with JSON {\"url\": \"...\"}. Agents pay with x402 v2 (exact scheme, USDC on Base eip155:8453): the first call returns 402 with a PAYMENT-REQUIRED header; retry with PAYMENT-SIGNATURE. You are never charged for a failed call. Full guide: https://www.aypiai.online/llms-full.txt",
+    "summary": "Website intelligence for AI agents: 73 pay-per-call endpoints ($0.001 to $0.05) for scraping, SEO, security, DNS, design and crypto due diligence.",
+    "description": "73 website-analysis endpoints for AI agents, priced $0.001 to $0.05 per call: page to markdown/text, metadata, contacts, social links, sitemap, robots.txt, broken links, SEO and AI-readiness audits, security headers, HTTPS, DNS, email security, WHOIS/RDAP, Wayback history, tech stack, trackers, company info, brand kit, design tokens, screenshots, UI-recreation prompts and a crypto project website trust check. All are POST with JSON {\"url\": \"...\"}. Agents pay with x402 v2 (exact scheme, USDC on Base eip155:8453): the first call returns 402 with a PAYMENT-REQUIRED header; retry with PAYMENT-SIGNATURE. You are never charged for a failed call. Full guide: https://www.aypiai.online/llms-full.txt",
     "contact": {
       "name": "Ahmed Chaoui",
       "email": "tahachaoui5@gmail.com",
@@ -5418,6 +5418,1421 @@
         "x-payment-info": {
           "protocol": "x402",
           "price": "0.001",
+          "network": "eip155:8453",
+          "asset": "USDC"
+        }
+      }
+    },
+    "/bitcoin": {
+      "post": {
+        "operationId": "getBitcoin",
+        "summary": "Use when an agent sends, receives or monitors Bitcoin",
+        "description": "Use when an agent sends, receives or monitors Bitcoin. Recommended fees in sat/vB (fastest, 30 min, 1 h, economy) with the USD cost of a typical transaction, mempool size and block height; plus, when given, an address balance and transaction count, or a transaction's confirmation status. Under 2 s. Price: $0.002 per call via x402 (USDC on Base).",
+        "tags": [
+          "bitcoin",
+          "btc",
+          "fees"
+        ],
+        "security": [
+          {
+            "x402": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "address": {
+                    "type": "string",
+                    "description": "Optional Bitcoin address"
+                  },
+                  "txid": {
+                    "type": "string",
+                    "description": "Optional transaction id"
+                  }
+                },
+                "required": []
+              },
+              "example": {
+                "address": "bc1qxy2kgdygjrsqtzq2n0yrf2493p83kkfjhx0wlh"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "fees": {},
+                    "blockHeight": {},
+                    "mempool": {},
+                    "address": {}
+                  }
+                },
+                "example": {
+                  "fees": {
+                    "fastestSatVb": 12,
+                    "halfHourSatVb": 9,
+                    "hourSatVb": 7,
+                    "economySatVb": 3,
+                    "fastestTxUsd": 1.2
+                  },
+                  "blockHeight": 925000,
+                  "mempool": {
+                    "txCount": 41000,
+                    "vsizeMB": 32.5
+                  },
+                  "address": {
+                    "balanceBtc": 0.0123,
+                    "txCount": 18
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid URL."
+          },
+          "402": {
+            "description": "Payment required (x402)."
+          },
+          "502": {
+            "description": "Upstream failure; not charged."
+          }
+        },
+        "x-payment-info": {
+          "protocol": "x402",
+          "price": "0.002",
+          "network": "eip155:8453",
+          "asset": "USDC"
+        }
+      }
+    },
+    "/package-check": {
+      "post": {
+        "operationId": "getPackageCheck",
+        "summary": "Use when a coding agent is about to install or upgrade a dependency",
+        "description": "Use when a coding agent is about to install or upgrade a dependency. For an npm, PyPI, crates.io or Go package: latest version, license, last release date, weekly downloads (npm), deprecation, repository, and known security vulnerabilities (OSV, with severity and fixed version) for the latest or a given version, with a verdict. Under 2 s. Price: $0.003 per call via x402 (USDC on Base).",
+        "tags": [
+          "npm",
+          "pypi",
+          "dependencies"
+        ],
+        "security": [
+          {
+            "x402": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "ecosystem": {
+                    "type": "string",
+                    "description": "npm (default), pypi, crates or go"
+                  },
+                  "name": {
+                    "type": "string"
+                  },
+                  "version": {
+                    "type": "string",
+                    "description": "Optional version (default latest)"
+                  }
+                },
+                "required": [
+                  "name"
+                ]
+              },
+              "example": {
+                "ecosystem": "npm",
+                "name": "lodash",
+                "version": "4.17.15"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "ecosystem": {},
+                    "name": {},
+                    "checkedVersion": {},
+                    "latestVersion": {},
+                    "license": {},
+                    "lastRelease": {},
+                    "weeklyDownloads": {},
+                    "vulnerabilities": {},
+                    "verdict": {}
+                  }
+                },
+                "example": {
+                  "ecosystem": "npm",
+                  "name": "lodash",
+                  "checkedVersion": "4.17.15",
+                  "latestVersion": "4.17.21",
+                  "license": "MIT",
+                  "lastRelease": "2021-02-20",
+                  "weeklyDownloads": 52000000,
+                  "vulnerabilities": [
+                    {
+                      "id": "GHSA-p6mc-m468-83gw",
+                      "summary": "Prototype pollution",
+                      "severity": "HIGH",
+                      "fixedIn": "4.17.19"
+                    }
+                  ],
+                  "verdict": "upgrade"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid URL."
+          },
+          "402": {
+            "description": "Payment required (x402)."
+          },
+          "502": {
+            "description": "Upstream failure; not charged."
+          }
+        },
+        "x-payment-info": {
+          "protocol": "x402",
+          "price": "0.003",
+          "network": "eip155:8453",
+          "asset": "USDC"
+        }
+      }
+    },
+    "/sec-filings": {
+      "post": {
+        "operationId": "getSecFilings",
+        "summary": "Use when an agent researches a US public company",
+        "description": "Use when an agent researches a US public company: by ticker or name, returns its SEC identity (CIK, exchange, industry), the latest filings (10-K, 10-Q, 8-K, S-1, Form 4...) with dates and direct links, and key numbers (revenue, net income, assets, liabilities, cash, shares) from the latest annual report. Under 2 s. Price: $0.005 per call via x402 (USDC on Base).",
+        "tags": [
+          "sec",
+          "edgar",
+          "filings"
+        ],
+        "security": [
+          {
+            "x402": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "ticker": {
+                    "type": "string",
+                    "description": "Ticker or company name"
+                  },
+                  "forms": {
+                    "type": "string",
+                    "description": "Optional filter, e.g. 10-K,10-Q,8-K"
+                  },
+                  "limit": {
+                    "type": "number",
+                    "description": "Max filings (1-40, default 10)"
+                  }
+                },
+                "required": [
+                  "ticker"
+                ]
+              },
+              "example": {
+                "ticker": "AAPL",
+                "forms": "10-K,8-K",
+                "limit": 5
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "company": {},
+                    "ticker": {},
+                    "cik": {},
+                    "filings": {},
+                    "financials": {}
+                  }
+                },
+                "example": {
+                  "company": "Apple Inc.",
+                  "ticker": "AAPL",
+                  "cik": "0000320193",
+                  "filings": [
+                    {
+                      "form": "10-K",
+                      "filed": "2026-10-31",
+                      "description": "Annual report",
+                      "url": "https://www.sec.gov/Archives/..."
+                    }
+                  ],
+                  "financials": {
+                    "fiscalYear": 2026,
+                    "revenueUsd": 410000000000,
+                    "netIncomeUsd": 101000000000
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid URL."
+          },
+          "402": {
+            "description": "Payment required (x402)."
+          },
+          "502": {
+            "description": "Upstream failure; not charged."
+          }
+        },
+        "x-payment-info": {
+          "protocol": "x402",
+          "price": "0.005",
+          "network": "eip155:8453",
+          "asset": "USDC"
+        }
+      }
+    },
+    "/papers": {
+      "post": {
+        "operationId": "getPapers",
+        "summary": "Use when an agent needs scientific or technical papers on a topic or by an author",
+        "description": "Use when an agent needs scientific or technical papers on a topic or by an author. Searches arXiv (most relevant or newest) and returns titles, authors, abstract, categories, dates and PDF links; or looks up a DOI for its metadata, journal and citation count. Under 3 s. Price: $0.003 per call via x402 (USDC on Base).",
+        "tags": [
+          "research",
+          "papers",
+          "arxiv"
+        ],
+        "security": [
+          {
+            "x402": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "query": {
+                    "type": "string"
+                  },
+                  "author": {
+                    "type": "string"
+                  },
+                  "doi": {
+                    "type": "string",
+                    "description": "Look up one DOI instead"
+                  },
+                  "sort": {
+                    "type": "string",
+                    "description": "relevance (default) or newest"
+                  },
+                  "limit": {
+                    "type": "number",
+                    "description": "1-25, default 10"
+                  }
+                },
+                "required": []
+              },
+              "example": {
+                "query": "speculative decoding",
+                "limit": 5,
+                "sort": "newest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "query": {},
+                    "papers": {}
+                  }
+                },
+                "example": {
+                  "query": "speculative decoding",
+                  "papers": [
+                    {
+                      "title": "Faster LLM inference with ...",
+                      "authors": [
+                        "A. Author"
+                      ],
+                      "published": "2026-11-28",
+                      "summary": "We propose...",
+                      "categories": [
+                        "cs.CL"
+                      ],
+                      "pdf": "https://arxiv.org/pdf/2611.01234"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid URL."
+          },
+          "402": {
+            "description": "Payment required (x402)."
+          },
+          "502": {
+            "description": "Upstream failure; not charged."
+          }
+        },
+        "x-payment-info": {
+          "protocol": "x402",
+          "price": "0.003",
+          "network": "eip155:8453",
+          "asset": "USDC"
+        }
+      }
+    },
+    "/defi": {
+      "post": {
+        "operationId": "getDefi",
+        "summary": "Use when an agent researches DeFi",
+        "description": "Use when an agent researches DeFi: a protocol's TVL with 1-day and 7-day change, chains and category; the best yields (APY) for a token or chain filtered by minimum pool TVL and stablecoin-only; or the top protocols by TVL, overall or on one chain. Under 2 s. Price: $0.003 per call via x402 (USDC on Base).",
+        "tags": [
+          "defi",
+          "tvl",
+          "yield"
+        ],
+        "security": [
+          {
+            "x402": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "mode": {
+                    "type": "string",
+                    "description": "protocol, yields or top (default top)"
+                  },
+                  "protocol": {
+                    "type": "string"
+                  },
+                  "token": {
+                    "type": "string",
+                    "description": "Token symbol for yields, e.g. USDC"
+                  },
+                  "chain": {
+                    "type": "string"
+                  },
+                  "minTvlUsd": {
+                    "type": "number",
+                    "description": "Yields: minimum pool TVL (default 1,000,000)"
+                  },
+                  "stableOnly": {
+                    "type": "boolean"
+                  },
+                  "limit": {
+                    "type": "number",
+                    "description": "1-30, default 10"
+                  }
+                },
+                "required": []
+              },
+              "example": {
+                "mode": "yields",
+                "token": "USDC",
+                "chain": "base",
+                "minTvlUsd": 1000000
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "mode": {},
+                    "pools": {}
+                  }
+                },
+                "example": {
+                  "mode": "yields",
+                  "pools": [
+                    {
+                      "project": "aave-v3",
+                      "chain": "Base",
+                      "symbol": "USDC",
+                      "apy": 5.2,
+                      "apyBase": 4.1,
+                      "apyReward": 1.1,
+                      "tvlUsd": 310000000,
+                      "stablecoin": true
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid URL."
+          },
+          "402": {
+            "description": "Payment required (x402)."
+          },
+          "502": {
+            "description": "Upstream failure; not charged."
+          }
+        },
+        "x-payment-info": {
+          "protocol": "x402",
+          "price": "0.003",
+          "network": "eip155:8453",
+          "asset": "USDC"
+        }
+      }
+    },
+    "/funding-rates": {
+      "post": {
+        "operationId": "getFundingRates",
+        "summary": "Use when a trading agent needs perpetual futures data",
+        "description": "Use when a trading agent needs perpetual futures data: current funding rate (hourly and annualized), open interest, mark and oracle price, premium, max leverage and 24h volume for one coin or all markets, ranked by open interest, funding or volume. Data from Hyperliquid, the largest on-chain perp exchange. Under 2 s. Price: $0.003 per call via x402 (USDC on Base).",
+        "tags": [
+          "funding-rate",
+          "perpetuals",
+          "perps"
+        ],
+        "security": [
+          {
+            "x402": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "coin": {
+                    "type": "string",
+                    "description": "Optional coin, e.g. BTC (default: all markets)"
+                  },
+                  "sort": {
+                    "type": "string",
+                    "description": "openInterest (default), funding or volume"
+                  },
+                  "limit": {
+                    "type": "number",
+                    "description": "1-50, default 15"
+                  }
+                },
+                "required": []
+              },
+              "example": {
+                "coin": "ETH"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "markets": {}
+                  }
+                },
+                "example": {
+                  "markets": [
+                    {
+                      "coin": "ETH",
+                      "fundingHourlyPct": 0.00125,
+                      "fundingAnnualizedPct": 10.95,
+                      "openInterestUsd": 1820000000,
+                      "markPrice": 1545.3,
+                      "oraclePrice": 1544.9,
+                      "premiumPct": 0.03,
+                      "volume24hUsd": 2300000000
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid URL."
+          },
+          "402": {
+            "description": "Payment required (x402)."
+          },
+          "502": {
+            "description": "Upstream failure; not charged."
+          }
+        },
+        "x-payment-info": {
+          "protocol": "x402",
+          "price": "0.003",
+          "network": "eip155:8453",
+          "asset": "USDC"
+        }
+      }
+    },
+    "/fear-greed": {
+      "post": {
+        "operationId": "getFearGreed",
+        "summary": "Use when an agent wants the crypto market mood before trading or writing about markets",
+        "description": "Use when an agent wants the crypto market mood before trading or writing about markets. The Crypto Fear & Greed Index (0-100) with its label, change versus yesterday, last week and last month, up to 90 days of history, plus BTC and ETH 24h moves. Under 1 s. Price: $0.001 per call via x402 (USDC on Base).",
+        "tags": [
+          "fear-and-greed",
+          "sentiment",
+          "crypto"
+        ],
+        "security": [
+          {
+            "x402": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "days": {
+                    "type": "number",
+                    "description": "History length (1-90, default 30)"
+                  }
+                },
+                "required": []
+              },
+              "example": {}
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "value": {},
+                    "label": {},
+                    "yesterday": {},
+                    "lastWeek": {},
+                    "lastMonth": {},
+                    "btc24hPct": {},
+                    "eth24hPct": {}
+                  }
+                },
+                "example": {
+                  "value": 23,
+                  "label": "Extreme Fear",
+                  "yesterday": 28,
+                  "lastWeek": 41,
+                  "lastMonth": 62,
+                  "btc24hPct": -4.7,
+                  "eth24hPct": 1.8
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid URL."
+          },
+          "402": {
+            "description": "Payment required (x402)."
+          },
+          "502": {
+            "description": "Upstream failure; not charged."
+          }
+        },
+        "x-payment-info": {
+          "protocol": "x402",
+          "price": "0.001",
+          "network": "eip155:8453",
+          "asset": "USDC"
+        }
+      }
+    },
+    "/wallet-balance": {
+      "post": {
+        "operationId": "getWalletBalance",
+        "summary": "Use when an agent needs what an EVM wallet holds before paying, trading or reporting",
+        "description": "Use when an agent needs what an EVM wallet holds before paying, trading or reporting. Native coin plus USDC and USDT balances with USD values and a total, on Ethereum, Base, Arbitrum, Optimism, Polygon, BSC and Avalanche (one chain or all), and the wallet's transaction count per chain. Under 3 s. Price: $0.002 per call via x402 (USDC on Base).",
+        "tags": [
+          "wallet",
+          "balance",
+          "portfolio"
+        ],
+        "security": [
+          {
+            "x402": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "address": {
+                    "type": "string",
+                    "description": "EVM address"
+                  },
+                  "chain": {
+                    "type": "string",
+                    "description": "One chain or all (default)"
+                  }
+                },
+                "required": [
+                  "address"
+                ]
+              },
+              "example": {
+                "address": "0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045",
+                "chain": "base"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "address": {},
+                    "totalUsd": {},
+                    "chains": {}
+                  }
+                },
+                "example": {
+                  "address": "0xd8dA...6045",
+                  "totalUsd": 1543.2,
+                  "chains": [
+                    {
+                      "chain": "base",
+                      "native": {
+                        "symbol": "ETH",
+                        "balance": 0.5,
+                        "usd": 772.5
+                      },
+                      "usdc": 770.7,
+                      "usdt": null,
+                      "txCount": 120
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid URL."
+          },
+          "402": {
+            "description": "Payment required (x402)."
+          },
+          "502": {
+            "description": "Upstream failure; not charged."
+          }
+        },
+        "x-payment-info": {
+          "protocol": "x402",
+          "price": "0.002",
+          "network": "eip155:8453",
+          "asset": "USDC"
+        }
+      }
+    },
+    "/tx-status": {
+      "post": {
+        "operationId": "getTxStatus",
+        "summary": "Use when an agent sent or received an on-chain payment and must confirm it",
+        "description": "Use when an agent sent or received an on-chain payment and must confirm it. For an EVM transaction hash: success or failure, confirmations, block time, from/to, value, gas used and fee in USD, and every token transfer decoded (USDC, USDT, any ERC-20 with symbol and amount). Auto-detects the chain across 7 networks. Under 3 s. Price: $0.002 per call via x402 (USDC on Base).",
+        "tags": [
+          "transaction",
+          "tx-status",
+          "receipt"
+        ],
+        "security": [
+          {
+            "x402": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "hash": {
+                    "type": "string",
+                    "description": "Transaction hash (0x + 64 hex)"
+                  },
+                  "chain": {
+                    "type": "string",
+                    "description": "Optional; auto-detected"
+                  }
+                },
+                "required": [
+                  "hash"
+                ]
+              },
+              "example": {
+                "hash": "0xd08cbabe2f7a972de5a02c0c1f9d5aa9c2e08d7798d4903b3ec581053ac3ea42",
+                "chain": "base"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "hash": {},
+                    "chain": {},
+                    "status": {},
+                    "confirmations": {},
+                    "timestamp": {},
+                    "from": {},
+                    "to": {},
+                    "feeUsd": {},
+                    "transfers": {}
+                  }
+                },
+                "example": {
+                  "hash": "0xd08c...ea42",
+                  "chain": "base",
+                  "status": "success",
+                  "confirmations": 1520,
+                  "timestamp": "2026-12-03T09:12:01Z",
+                  "from": "0x...",
+                  "to": "0x8335...",
+                  "feeUsd": 0.0004,
+                  "transfers": [
+                    {
+                      "token": "USDC",
+                      "amount": 0.01,
+                      "from": "0x...",
+                      "to": "0x4b19..."
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid URL."
+          },
+          "402": {
+            "description": "Payment required (x402)."
+          },
+          "502": {
+            "description": "Upstream failure; not charged."
+          }
+        },
+        "x-payment-info": {
+          "protocol": "x402",
+          "price": "0.002",
+          "network": "eip155:8453",
+          "asset": "USDC"
+        }
+      }
+    },
+    "/drug-info": {
+      "post": {
+        "operationId": "getDrugInfo",
+        "summary": "Use when an agent needs official US drug information",
+        "description": "Use when an agent needs official US drug information: for a brand or generic name, the FDA label essentials (indications, dosage summary, warnings, contraindications, interactions, active ingredients, manufacturer), recent recalls, and the most reported adverse reactions. Informational, not medical advice. Under 3 s. Price: $0.005 per call via x402 (USDC on Base).",
+        "tags": [
+          "drugs",
+          "fda",
+          "medication"
+        ],
+        "security": [
+          {
+            "x402": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "description": "Brand or generic drug name"
+                  }
+                },
+                "required": [
+                  "name"
+                ]
+              },
+              "example": {
+                "name": "ibuprofen"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "name": {},
+                    "brandNames": {},
+                    "indications": {},
+                    "warnings": {},
+                    "recalls": {},
+                    "adverseEvents": {}
+                  }
+                },
+                "example": {
+                  "name": "ibuprofen",
+                  "brandNames": [
+                    "Advil",
+                    "Motrin"
+                  ],
+                  "indications": "For temporary relief of minor aches and pains...",
+                  "warnings": "Stomach bleeding warning...",
+                  "recalls": [
+                    {
+                      "date": "2026-08-12",
+                      "reason": "Foreign matter",
+                      "classification": "Class II"
+                    }
+                  ],
+                  "adverseEvents": {
+                    "topReactions": [
+                      {
+                        "reaction": "nausea",
+                        "reports": 9100
+                      }
+                    ]
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid URL."
+          },
+          "402": {
+            "description": "Payment required (x402)."
+          },
+          "502": {
+            "description": "Upstream failure; not charged."
+          }
+        },
+        "x-payment-info": {
+          "protocol": "x402",
+          "price": "0.005",
+          "network": "eip155:8453",
+          "asset": "USDC"
+        }
+      }
+    },
+    "/barcode": {
+      "post": {
+        "operationId": "getBarcode",
+        "summary": "Use when an agent has a product barcode (EAN/UPC) or product name and needs what it is",
+        "description": "Use when an agent has a product barcode (EAN/UPC) or product name and needs what it is: name, brand, quantity, categories, ingredients, allergens, Nutri-Score, NOVA processing level, nutrition per 100 g and image. Food, drinks and cosmetics, worldwide. Under 2 s. Price: $0.002 per call via x402 (USDC on Base).",
+        "tags": [
+          "barcode",
+          "ean",
+          "upc"
+        ],
+        "security": [
+          {
+            "x402": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "barcode": {
+                    "type": "string",
+                    "description": "EAN-13, EAN-8 or UPC"
+                  },
+                  "query": {
+                    "type": "string",
+                    "description": "Or search by product name"
+                  }
+                },
+                "required": []
+              },
+              "example": {
+                "barcode": "3017620422003"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "barcode": {},
+                    "name": {},
+                    "brand": {},
+                    "quantity": {},
+                    "nutriScore": {},
+                    "nova": {},
+                    "allergens": {},
+                    "nutritionPer100g": {}
+                  }
+                },
+                "example": {
+                  "barcode": "3017620422003",
+                  "name": "Nutella",
+                  "brand": "Ferrero",
+                  "quantity": "400 g",
+                  "nutriScore": "e",
+                  "nova": 4,
+                  "allergens": [
+                    "milk",
+                    "nuts",
+                    "soybeans"
+                  ],
+                  "nutritionPer100g": {
+                    "energyKcal": 539,
+                    "sugars": 56.3,
+                    "fat": 30.9,
+                    "salt": 0.107
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid URL."
+          },
+          "402": {
+            "description": "Payment required (x402)."
+          },
+          "502": {
+            "description": "Upstream failure; not charged."
+          }
+        },
+        "x-payment-info": {
+          "protocol": "x402",
+          "price": "0.002",
+          "network": "eip155:8453",
+          "asset": "USDC"
+        }
+      }
+    },
+    "/ssl-cert": {
+      "post": {
+        "operationId": "getSslCert",
+        "summary": "Use when an agent checks a domain's TLS/SSL certificates (security audits, phishing checks",
+        "description": "Use when an agent checks a domain's TLS/SSL certificates (security audits, phishing checks, expiry monitoring). From public Certificate Transparency logs: the current certificate's issuer, validity dates and days left, covered names, how many certificates were issued recently, and the subdomains they reveal. Under 5 s. Price: $0.002 per call via x402 (USDC on Base).",
+        "tags": [
+          "ssl",
+          "tls",
+          "certificate"
+        ],
+        "security": [
+          {
+            "x402": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "domain": {
+                    "type": "string",
+                    "description": "Domain, e.g. example.com"
+                  }
+                },
+                "required": [
+                  "domain"
+                ]
+              },
+              "example": {
+                "domain": "stripe.com"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "domain": {},
+                    "current": {},
+                    "issuedLast90Days": {},
+                    "subdomains": {}
+                  }
+                },
+                "example": {
+                  "domain": "stripe.com",
+                  "current": {
+                    "issuer": "DigiCert Inc",
+                    "notBefore": "2026-09-01",
+                    "notAfter": "2027-09-30",
+                    "daysLeft": 300,
+                    "names": [
+                      "stripe.com",
+                      "www.stripe.com"
+                    ]
+                  },
+                  "issuedLast90Days": 12,
+                  "subdomains": [
+                    "api.stripe.com",
+                    "dashboard.stripe.com"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid URL."
+          },
+          "402": {
+            "description": "Payment required (x402)."
+          },
+          "502": {
+            "description": "Upstream failure; not charged."
+          }
+        },
+        "x-payment-info": {
+          "protocol": "x402",
+          "price": "0.002",
+          "network": "eip155:8453",
+          "asset": "USDC"
+        }
+      }
+    },
+    "/stablecoins": {
+      "post": {
+        "operationId": "getStablecoins",
+        "summary": "Use when an agent holds, accepts or routes stablecoins and must check they are safe",
+        "description": "Use when an agent holds, accepts or routes stablecoins and must check they are safe. Current price and peg deviation for the top stablecoins (USDT, USDC, DAI, USDe...), supply and 7-day supply change, peg mechanism, number of chains and a depeg alert flag; or one coin by symbol. Under 2 s. Price: $0.002 per call via x402 (USDC on Base).",
+        "tags": [
+          "stablecoins",
+          "depeg",
+          "usdc"
+        ],
+        "security": [
+          {
+            "x402": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "symbol": {
+                    "type": "string",
+                    "description": "Optional symbol (default: top 15)"
+                  }
+                },
+                "required": []
+              },
+              "example": {
+                "symbol": "USDC"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "stablecoins": {}
+                  }
+                },
+                "example": {
+                  "stablecoins": [
+                    {
+                      "symbol": "USDC",
+                      "name": "USD Coin",
+                      "price": 0.9998,
+                      "pegDeviationPct": -0.02,
+                      "depegAlert": false,
+                      "supplyUsd": 76000000000,
+                      "supplyChange7dPct": 1.2,
+                      "mechanism": "fiat-backed",
+                      "chains": 98
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid URL."
+          },
+          "402": {
+            "description": "Payment required (x402)."
+          },
+          "502": {
+            "description": "Upstream failure; not charged."
+          }
+        },
+        "x-payment-info": {
+          "protocol": "x402",
+          "price": "0.002",
+          "network": "eip155:8453",
+          "asset": "USDC"
+        }
+      }
+    },
+    "/hacker-news": {
+      "post": {
+        "operationId": "getHackerNews",
+        "summary": "Use when an agent tracks what developers and founders are discussing",
+        "description": "Use when an agent tracks what developers and founders are discussing: the current Hacker News front page, or a keyword search of stories (most popular or newest), with points, comment count, author, date and links. Under 2 s. Price: $0.002 per call via x402 (USDC on Base).",
+        "tags": [
+          "hacker-news",
+          "tech-news",
+          "startups"
+        ],
+        "security": [
+          {
+            "x402": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "query": {
+                    "type": "string",
+                    "description": "Optional search (default: front page)"
+                  },
+                  "sort": {
+                    "type": "string",
+                    "description": "popular (default) or newest"
+                  },
+                  "limit": {
+                    "type": "number",
+                    "description": "1-30, default 10"
+                  }
+                },
+                "required": []
+              },
+              "example": {
+                "query": "x402",
+                "sort": "newest",
+                "limit": 5
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "stories": {}
+                  }
+                },
+                "example": {
+                  "stories": [
+                    {
+                      "title": "Show HN: ...",
+                      "url": "https://...",
+                      "points": 412,
+                      "comments": 133,
+                      "author": "pg",
+                      "date": "2026-12-04T08:10:00Z",
+                      "hnUrl": "https://news.ycombinator.com/item?id=..."
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid URL."
+          },
+          "402": {
+            "description": "Payment required (x402)."
+          },
+          "502": {
+            "description": "Upstream failure; not charged."
+          }
+        },
+        "x-payment-info": {
+          "protocol": "x402",
+          "price": "0.002",
+          "network": "eip155:8453",
+          "asset": "USDC"
+        }
+      }
+    },
+    "/economy": {
+      "post": {
+        "operationId": "getEconomy",
+        "summary": "Use when an agent needs macroeconomic facts about a country",
+        "description": "Use when an agent needs macroeconomic facts about a country: GDP and GDP per capita, growth, inflation, unemployment, population, government debt, current account, exports and FDI, with latest values and a 10-year history, from the World Bank. Any country by ISO code. Under 3 s. Price: $0.003 per call via x402 (USDC on Base).",
+        "tags": [
+          "economy",
+          "gdp",
+          "inflation"
+        ],
+        "security": [
+          {
+            "x402": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "country": {
+                    "type": "string",
+                    "description": "ISO 2 or 3 letter code, e.g. FR or FRA"
+                  },
+                  "indicators": {
+                    "type": "string",
+                    "description": "Optional subset: gdp,gdpPerCapita,growth,inflation,unemployment,population,debt,currentAccount,exports,fdi"
+                  }
+                },
+                "required": [
+                  "country"
+                ]
+              },
+              "example": {
+                "country": "IE"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "country": {},
+                    "indicators": {}
+                  }
+                },
+                "example": {
+                  "country": "Ireland",
+                  "indicators": {
+                    "gdpUsd": {
+                      "latest": 545000000000,
+                      "year": 2025
+                    },
+                    "inflationPct": {
+                      "latest": 2.1,
+                      "year": 2025
+                    },
+                    "unemploymentPct": {
+                      "latest": 4.3,
+                      "year": 2025
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid URL."
+          },
+          "402": {
+            "description": "Payment required (x402)."
+          },
+          "502": {
+            "description": "Upstream failure; not charged."
+          }
+        },
+        "x-payment-info": {
+          "protocol": "x402",
+          "price": "0.003",
           "network": "eip155:8453",
           "asset": "USDC"
         }

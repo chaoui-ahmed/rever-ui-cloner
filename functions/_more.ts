@@ -8,7 +8,7 @@ import { CUSTOM, type Validate } from "./_inputs";
 import { UpstreamError } from "./_shared";
 
 const UA = "Mozilla/5.0 (compatible; ReverBot/1.0; +https://www.aypiai.online)";
-async function getJson(url: string, ms = 8000, init: RequestInit = {}): Promise<any> {
+export async function getJson(url: string, ms = 8000, init: RequestInit = {}): Promise<any> {
   let r: Response;
   try {
     r = await fetch(url, { ...init, headers: { Accept: "application/json", "User-Agent": UA, ...(init.headers ?? {}) }, signal: AbortSignal.timeout(ms) });
@@ -19,7 +19,7 @@ async function getJson(url: string, ms = 8000, init: RequestInit = {}): Promise<
   return r.json();
 }
 /** Tries each URL in turn (free APIs rate-limit shared cloud IPs); caches successes briefly at the edge. */
-async function getJsonAny(urls: string[], ttl = 30, init: RequestInit = {}, timeoutMs = 6000): Promise<any> {
+export async function getJsonAny(urls: string[], ttl = 30, init: RequestInit = {}, timeoutMs = 6000): Promise<any> {
   const cache = (globalThis as any).caches?.default as Cache | undefined;
   const key = new Request(`https://cache.rever.internal/${encodeURIComponent(urls[0] + (init.body ? String(init.body) : ""))}`);
   const hit = await cache?.match(key).catch(() => undefined);
@@ -36,18 +36,18 @@ async function getJsonAny(urls: string[], ttl = 30, init: RequestInit = {}, time
 }
 
 
-const str = (v: unknown) => (typeof v === "string" ? v.trim() : typeof v === "number" ? String(v) : "");
-const numIn = (v: unknown) => (v === undefined || v === null || v === "" ? NaN : Number(v));
-const props = (p: Record<string, unknown>, required: string[]) => ({ type: "object", properties: p, required });
+export const str = (v: unknown) => (typeof v === "string" ? v.trim() : typeof v === "number" ? String(v) : "");
+export const numIn = (v: unknown) => (v === undefined || v === null || v === "" ? NaN : Number(v));
+export const props = (p: Record<string, unknown>, required: string[]) => ({ type: "object", properties: p, required });
 const out = (o: Record<string, unknown>) => ({ type: "object", properties: Object.fromEntries(Object.keys(o).map((k) => [k, {}])) });
 
 type Spec = Omit<Micro["def"], "inputKey" | "outputSchema"> & { outputSchema?: Record<string, unknown>; validate: Validate; run: Micro["run"] };
-function make(s: Spec): Micro {
+export function make(s: Spec): Micro {
   CUSTOM[s.path] = s.validate;
   const { validate: _v, run, ...def } = s;
   return { def: { ...def, outputSchema: s.outputSchema ?? out(s.outputExample), inputKey: "custom" }, run };
 }
-const needOne = (b: Record<string, unknown>, keys: string[], msg: string) => {
+export const needOne = (b: Record<string, unknown>, keys: string[], msg: string) => {
   for (const k of keys) if (str(b[k])) return { ok: str(b[k]) };
   return { error: msg };
 };
@@ -74,7 +74,7 @@ const placeInput: Validate = (b) => {
 const placeProps = { location: { type: "string", description: "City or place name (e.g. Paris, Tokyo, Dublin IE)" }, lat: { type: "number" }, lon: { type: "number" } };
 
 // ---------- crypto helpers ----------
-async function spot(symbol: string, quote = "USD") {
+export async function spot(symbol: string, quote = "USD") {
   const pair = `${symbol.toUpperCase()}-${quote.toUpperCase()}`;
   const [sp, stats] = await Promise.all([
     getJsonAny([`https://api.coinbase.com/v2/prices/${pair}/spot`], 20),
@@ -90,7 +90,7 @@ async function spot(symbol: string, quote = "USD") {
   };
 }
 const GECKO_NET: Record<string, string> = { ethereum: "eth", eth: "eth", base: "base", bsc: "bsc", arbitrum: "arbitrum", polygon: "polygon_pos", optimism: "optimism", avalanche: "avax", solana: "solana", sol: "solana" };
-const RPC: Record<string, { urls: string[]; native: string }> = {
+export const RPC: Record<string, { urls: string[]; native: string }> = {
   ethereum: { native: "ETH", urls: ["https://ethereum-rpc.publicnode.com", "https://eth.llamarpc.com", "https://1rpc.io/eth", "https://eth.drpc.org", "https://cloudflare-eth.com"] },
   base: { native: "ETH", urls: ["https://mainnet.base.org", "https://base-rpc.publicnode.com", "https://base.llamarpc.com", "https://1rpc.io/base", "https://base.drpc.org"] },
   arbitrum: { native: "ETH", urls: ["https://arb1.arbitrum.io/rpc", "https://arbitrum-one-rpc.publicnode.com", "https://1rpc.io/arb", "https://arbitrum.drpc.org"] },
@@ -99,7 +99,7 @@ const RPC: Record<string, { urls: string[]; native: string }> = {
   bsc: { native: "BNB", urls: ["https://bsc-dataseed.bnbchain.org", "https://bsc-rpc.publicnode.com", "https://1rpc.io/bnb", "https://bsc.drpc.org"] },
   avalanche: { native: "AVAX", urls: ["https://api.avax.network/ext/bc/C/rpc", "https://avalanche-c-chain-rpc.publicnode.com", "https://1rpc.io/avax/c", "https://avax.drpc.org"] },
 };
-async function rpc(urls: string[], method: string, params: unknown[] = []) {
+export async function rpc(urls: string[], method: string, params: unknown[] = []) {
   let last = "no RPC answered";
   for (const u of urls) {
     try {
@@ -118,8 +118,8 @@ function moonPhase(dateIso: string) {
   const f = ((days % 29.530588853) + 29.530588853) % 29.530588853 / 29.530588853;
   return f < 0.03 || f > 0.97 ? "new moon" : f < 0.22 ? "waxing crescent" : f < 0.28 ? "first quarter" : f < 0.47 ? "waxing gibbous" : f < 0.53 ? "full moon" : f < 0.72 ? "waning gibbous" : f < 0.78 ? "last quarter" : "waning crescent";
 }
-const CG_ID: Record<string, string> = { BTC: "bitcoin", ETH: "ethereum", SOL: "solana", XRP: "ripple", BNB: "binancecoin", DOGE: "dogecoin", ADA: "cardano", AVAX: "avalanche-2", LINK: "chainlink", DOT: "polkadot", TRX: "tron", TON: "the-open-network", MATIC: "matic-network", POL: "polygon-ecosystem-token", SHIB: "shiba-inu", LTC: "litecoin", BCH: "bitcoin-cash", UNI: "uniswap", ATOM: "cosmos", XLM: "stellar", NEAR: "near", APT: "aptos", ARB: "arbitrum", OP: "optimism", SUI: "sui", PEPE: "pepe", USDC: "usd-coin", USDT: "tether", DAI: "dai", AAVE: "aave", HYPE: "hyperliquid", TAO: "bittensor", WIF: "dogwifcoin", BONK: "bonk", ENA: "ethena", INJ: "injective-protocol", FIL: "filecoin", ETC: "ethereum-classic", HBAR: "hedera-hashgraph", ICP: "internet-computer", RENDER: "render-token", MKR: "maker", LDO: "lido-dao", CRV: "curve-dao-token", JUP: "jupiter-exchange-solana", TIA: "celestia", SEI: "sei-network", STX: "blockstack", VIRTUAL: "virtual-protocol", BRETT: "based-brett" };
-const LLAMA_CHAIN: Record<string, string> = { ethereum: "ethereum", eth: "ethereum", base: "base", bsc: "bsc", bnb: "bsc", arbitrum: "arbitrum", arb: "arbitrum", polygon: "polygon", optimism: "optimism", op: "optimism", avalanche: "avax", avax: "avax", solana: "solana", sol: "solana", tron: "tron", sui: "sui", aptos: "aptos", blast: "blast", linea: "linea", scroll: "scroll", zksync: "era", mantle: "mantle", sonic: "sonic", hyperliquid: "hyperliquid" };
+export const CG_ID: Record<string, string> = { BTC: "bitcoin", ETH: "ethereum", SOL: "solana", XRP: "ripple", BNB: "binancecoin", DOGE: "dogecoin", ADA: "cardano", AVAX: "avalanche-2", LINK: "chainlink", DOT: "polkadot", TRX: "tron", TON: "the-open-network", MATIC: "matic-network", POL: "polygon-ecosystem-token", SHIB: "shiba-inu", LTC: "litecoin", BCH: "bitcoin-cash", UNI: "uniswap", ATOM: "cosmos", XLM: "stellar", NEAR: "near", APT: "aptos", ARB: "arbitrum", OP: "optimism", SUI: "sui", PEPE: "pepe", USDC: "usd-coin", USDT: "tether", DAI: "dai", AAVE: "aave", HYPE: "hyperliquid", TAO: "bittensor", WIF: "dogwifcoin", BONK: "bonk", ENA: "ethena", INJ: "injective-protocol", FIL: "filecoin", ETC: "ethereum-classic", HBAR: "hedera-hashgraph", ICP: "internet-computer", RENDER: "render-token", MKR: "maker", LDO: "lido-dao", CRV: "curve-dao-token", JUP: "jupiter-exchange-solana", TIA: "celestia", SEI: "sei-network", STX: "blockstack", VIRTUAL: "virtual-protocol", BRETT: "based-brett" };
+export const LLAMA_CHAIN: Record<string, string> = { ethereum: "ethereum", eth: "ethereum", base: "base", bsc: "bsc", bnb: "bsc", arbitrum: "arbitrum", arb: "arbitrum", polygon: "polygon", optimism: "optimism", op: "optimism", avalanche: "avax", avax: "avax", solana: "solana", sol: "solana", tron: "tron", sui: "sui", aptos: "aptos", blast: "blast", linea: "linea", scroll: "scroll", zksync: "era", mantle: "mantle", sonic: "sonic", hyperliquid: "hyperliquid" };
 
 function qrPayload(b: Record<string, unknown>): string {
   const t = (str(b.type) || "text").toLowerCase();
