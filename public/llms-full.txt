@@ -428,7 +428,7 @@ Output: `{"query":"bitcoin","markets":[{"question":"Will Bitcoin reach $150k by 
 
 ### POST /api/news ($0.005)
 
-Use when an agent needs the latest news about a company, person, token, place or topic. Returns recent headlines with source, link and publish time from news search, in a chosen language and country. Under 2 s.
+Use when an agent needs the latest news about a company, person, token, place or topic. Returns headlines from the last 7 days with source, link, publish time and image, from worldwide news monitoring (GDELT), filterable by language and country. Under 3 s.
 
 Input: `{"query":"Coinbase x402","limit":10}`
 

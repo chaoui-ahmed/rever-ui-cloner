@@ -4674,7 +4674,7 @@
       "post": {
         "operationId": "getNews",
         "summary": "Use when an agent needs the latest news about a company, person, token, place or topic",
-        "description": "Use when an agent needs the latest news about a company, person, token, place or topic. Returns recent headlines with source, link and publish time from news search, in a chosen language and country. Under 2 s. Price: $0.005 per call via x402 (USDC on Base).",
+        "description": "Use when an agent needs the latest news about a company, person, token, place or topic. Returns headlines from the last 7 days with source, link, publish time and image, from worldwide news monitoring (GDELT), filterable by language and country. Under 3 s. Price: $0.005 per call via x402 (USDC on Base).",
         "tags": [
           "news",
           "headlines",

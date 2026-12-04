@@ -35,11 +35,6 @@ async function getJsonAny(urls: string[], ttl = 30, init: RequestInit = {}): Pro
   throw last instanceof Error ? last : new UpstreamError("All sources failed");
 }
 
-async function getText(url: string, ms = 8000): Promise<string> {
-  const r = await fetch(url, { headers: { "User-Agent": UA }, signal: AbortSignal.timeout(ms) }).catch((e) => { throw new UpstreamError(`${new URL(url).host} unreachable (${e.name})`); });
-  if (!r.ok) throw new UpstreamError(`${new URL(url).host} answered ${r.status}`);
-  return r.text();
-}
 
 const str = (v: unknown) => (typeof v === "string" ? v.trim() : typeof v === "number" ? String(v) : "");
 const numIn = (v: unknown) => (v === undefined || v === null || v === "" ? NaN : Number(v));
@@ -289,28 +284,22 @@ export const MORE: Micro[] = [
   make({
     path: "/api/news",
     priceUsd: "0.005",
-    description: "Use when an agent needs the latest news about a company, person, token, place or topic. Returns recent headlines with source, link and publish time from news search, in a chosen language and country. Under 2 s.",
+    description: "Use when an agent needs the latest news about a company, person, token, place or topic. Returns headlines from the last 7 days with source, link, publish time and image, from worldwide news monitoring (GDELT), filterable by language and country. Under 3 s.",
     tags: ["news", "headlines", "current-events", "monitoring", "research", "media", "sentiment"],
     inputExample: { query: "Coinbase x402", limit: 10 },
     inputSchema: props({ query: { type: "string", description: "Search terms" }, lang: { type: "string", description: "Language code (default en)" }, country: { type: "string", description: "Country code (default US)" }, limit: { type: "number", description: "Max items (1-30, default 10)" } }, ["query"]),
     outputExample: { query: "Coinbase x402", items: [{ title: "Coinbase expands x402 payments", source: "CoinDesk", link: "https://...", published: "2026-12-03T14:02:00Z" }] },
     validate: (b) => needOne(b, ["query", "q", "topic"], 'Pass "query"'),
     run: async (_e, q, b) => {
-      const lang = /^[a-z]{2}$/i.test(str(b.lang)) ? str(b.lang).toLowerCase() : "en";
-      const cc = /^[a-z]{2}$/i.test(str(b.country)) ? str(b.country).toUpperCase() : "US";
+      const LANGS: Record<string, string> = { en: "english", fr: "french", es: "spanish", de: "german", it: "italian", pt: "portuguese", nl: "dutch", ar: "arabic", ja: "japanese", zh: "chinese", ru: "russian", ko: "korean", tr: "turkish" };
+      const lang = LANGS[str(b.lang).toLowerCase()] ?? (str(b.lang) ? null : "english");
+      const cc = /^[a-z]{2}$/i.test(str(b.country)) ? str(b.country).toUpperCase() : null;
       const limit = Math.min(Math.max(Number(b.limit) || 10, 1), 30);
-      const tag = (chunk: string, n: string) => chunk.match(new RegExp(`<${n}[^>]*>([\\s\\S]*?)</${n}>`, "i"))?.[1]?.replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, "$1").replace(/&amp;/g, "&").replace(/&#39;/g, "'").replace(/&quot;/g, '"').trim() ?? null;
-      let xml = "";
-      let source = "Google News";
-      try { xml = await getText(`https://news.google.com/rss/search?q=${encodeURIComponent(q)}&hl=${lang}-${cc}&gl=${cc}&ceid=${cc}:${lang}`); }
-      catch { xml = await getText(`https://www.bing.com/news/search?q=${encodeURIComponent(q)}&format=rss&setlang=${lang}`); source = "Bing News"; }
-      const items = [...xml.matchAll(/<item>([\s\S]*?)<\/item>/gi)].slice(0, limit).map((m) => {
-        const c = m[1];
-        const title = tag(c, "title") ?? "";
-        const src = tag(c, "source") ?? title.split(" - ").pop() ?? null;
-        const pub = tag(c, "pubDate");
-        return { title: title.replace(/ - [^-]+$/, ""), source: src, link: tag(c, "link"), published: pub ? new Date(pub).toISOString() : null };
-      });
+      const query = `${/\s/.test(q) ? `"${q.replace(/"/g, "")}"` : q}${lang ? ` sourcelang:${lang}` : ""}${cc ? ` sourcecountry:${cc}` : ""}`;
+      const d = await getJsonAny([`https://api.gdeltproject.org/api/v2/doc/doc?query=${encodeURIComponent(query)}&mode=artlist&format=json&maxrecords=${limit}&sort=datedesc&timespan=7d`], 300);
+      const ts = (t: string) => t ? `${t.slice(0, 4)}-${t.slice(4, 6)}-${t.slice(6, 8)}T${t.slice(9, 11)}:${t.slice(11, 13)}:${t.slice(13, 15)}Z` : null;
+      const items = (d?.articles ?? []).map((a: any) => ({ title: a.title, source: a.domain, link: a.url, published: ts(a.seendate), language: a.language ?? null, country: a.sourcecountry ?? null, image: a.socialimage || null }));
+      const source = "GDELT Project (last 7 days)";
       return { query: q, items, source };
     },
   }),
