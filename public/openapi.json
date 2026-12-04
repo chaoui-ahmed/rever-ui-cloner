@@ -4015,8 +4015,8 @@
     "/weather": {
       "post": {
         "operationId": "getWeather",
-        "summary": "Use when an agent needs current weather or a forecast for a place (trip planning, logistic",
-        "description": "Use when an agent needs current weather or a forecast for a place (trip planning, logistics, events, delivery, outdoor plans). Current temperature, feels-like, humidity, wind, precipitation and conditions, plus a 1-7 day daily forecast with rain probability. Any city name or lat/lon. Under 1 s. Price: $0.002 per call via x402 (USDC on Base).",
+        "summary": "Use when an agent needs current weather or a forecast for any place (trips, logistics, eve",
+        "description": "Use when an agent needs current weather or a forecast for any place (trips, logistics, events, delivery, outdoor plans). Current conditions with feels-like, wind and gusts, UV, pressure, clouds and air quality; hourly for the next 24 h; daily up to 16 days with rain chance, sunrise/sunset and moon phase; plus ready-made alerts (heat, freeze, storm, heavy rain, high UV, snow, bad air). City or lat/lon, metric or imperial. Under 1 s. Price: $0.002 per call via x402 (USDC on Base).",
         "tags": [
           "weather",
           "forecast",
@@ -4046,7 +4046,11 @@
                   },
                   "days": {
                     "type": "number",
-                    "description": "Forecast days (1-7, default 3)"
+                    "description": "Forecast days (1-16, default 7)"
+                  },
+                  "hourly": {
+                    "type": "boolean",
+                    "description": "Include next 24 hours (default true)"
                   },
                   "units": {
                     "type": "string",
@@ -4072,6 +4076,7 @@
                   "properties": {
                     "place": {},
                     "current": {},
+                    "alerts": {},
                     "daily": {}
                   }
                 },
@@ -4079,24 +4084,31 @@
                   "place": {
                     "name": "Dublin",
                     "country": "Ireland",
-                    "latitude": 53.33,
-                    "longitude": -6.25
+                    "timezone": "Europe/Dublin"
                   },
                   "current": {
-                    "temperatureC": 9.1,
-                    "feelsLikeC": 6.2,
-                    "humidityPct": 81,
-                    "windKmh": 22,
-                    "precipitationMm": 0,
-                    "conditions": "partly cloudy"
+                    "temperature": 9.1,
+                    "feelsLike": 6.2,
+                    "conditions": "partly cloudy",
+                    "windSpeed": 22,
+                    "windGusts": 41,
+                    "uvIndex": 1,
+                    "usAqi": 21
                   },
+                  "alerts": [
+                    {
+                      "date": "2026-12-05",
+                      "type": "wind",
+                      "detail": "Gusts up to 74 km/h"
+                    }
+                  ],
                   "daily": [
                     {
                       "date": "2026-12-04",
-                      "minC": 5,
-                      "maxC": 10,
-                      "rainProbabilityPct": 40,
-                      "conditions": "light rain"
+                      "min": 5,
+                      "max": 10,
+                      "rainChancePct": 40,
+                      "moonPhase": "waning gibbous"
                     }
                   ]
                 }
@@ -4124,8 +4136,8 @@
     "/air-quality": {
       "post": {
         "operationId": "getAirQuality",
-        "summary": "Use when an agent needs the air quality for a place right now (health, travel, outdoor act",
-        "description": "Use when an agent needs the air quality for a place right now (health, travel, outdoor activity). European and US AQI, PM2.5, PM10, ozone, NO2 and a plain-language level. Any city name or lat/lon. Under 1 s. Price: $0.002 per call via x402 (USDC on Base).",
+        "summary": "Use when an agent needs air quality or pollen for a place (health, allergies, travel, outd",
+        "description": "Use when an agent needs air quality or pollen for a place (health, allergies, travel, outdoor activity). Current US and European AQI with a plain-language level, PM2.5, PM10, ozone, NO2, CO, dust and UV, pollen levels (Europe), and the worst AQI expected in the next 24 h. City or lat/lon. Under 1 s. Price: $0.002 per call via x402 (USDC on Base).",
         "tags": [
           "air-quality",
           "aqi",
@@ -4172,12 +4184,10 @@
                   "properties": {
                     "place": {},
                     "usAqi": {},
-                    "europeanAqi": {},
                     "level": {},
                     "pm2_5": {},
-                    "pm10": {},
-                    "ozone": {},
-                    "no2": {}
+                    "next24hMaxUsAqi": {},
+                    "pollen": {}
                   }
                 },
                 "example": {
@@ -4186,12 +4196,12 @@
                     "country": "India"
                   },
                   "usAqi": 168,
-                  "europeanAqi": 92,
                   "level": "unhealthy",
                   "pm2_5": 88.4,
-                  "pm10": 140.2,
-                  "ozone": 30.1,
-                  "no2": 41.5
+                  "next24hMaxUsAqi": 190,
+                  "pollen": {
+                    "grass": 0.3
+                  }
                 }
               }
             }
@@ -4306,8 +4316,8 @@
     "/fx-rate": {
       "post": {
         "operationId": "getFxRate",
-        "summary": "Use when an agent must convert money between currencies or needs an official exchange rate",
-        "description": "Use when an agent must convert money between currencies or needs an official exchange rate (pricing, invoices, travel budgets). ECB reference rates for 30+ currencies, latest or for a past date, with the converted amount. Under 1 s. Price: $0.001 per call via x402 (USDC on Base).",
+        "summary": "Use when an agent must convert money or needs official exchange rates (pricing, invoices, ",
+        "description": "Use when an agent must convert money or needs official exchange rates (pricing, invoices, travel budgets, finance reports). ECB reference rates for 30+ currencies: latest or any past date, converted amount and inverse rate, or a history between two dates with average, min, max and % change. Under 1 s. Price: $0.001 per call via x402 (USDC on Base).",
         "tags": [
           "currency",
           "exchange-rate",
@@ -4327,18 +4337,26 @@
                 "properties": {
                   "from": {
                     "type": "string",
-                    "description": "ISO currency code, e.g. USD"
+                    "description": "ISO code, e.g. USD"
                   },
                   "to": {
                     "type": "string",
-                    "description": "One code or comma-separated codes, e.g. EUR or EUR,GBP"
+                    "description": "One or more codes, comma-separated"
                   },
                   "amount": {
                     "type": "number"
                   },
                   "date": {
                     "type": "string",
-                    "description": "Optional YYYY-MM-DD"
+                    "description": "YYYY-MM-DD for a past rate"
+                  },
+                  "start": {
+                    "type": "string",
+                    "description": "History start YYYY-MM-DD"
+                  },
+                  "end": {
+                    "type": "string",
+                    "description": "History end YYYY-MM-DD (default today)"
                   }
                 },
                 "required": [
@@ -4348,7 +4366,7 @@
               },
               "example": {
                 "from": "USD",
-                "to": "EUR",
+                "to": "EUR,GBP",
                 "amount": 250
               }
             }
@@ -4366,6 +4384,7 @@
                     "amount": {},
                     "date": {},
                     "rates": {},
+                    "inverse": {},
                     "converted": {}
                   }
                 },
@@ -4375,6 +4394,9 @@
                   "date": "2026-12-03",
                   "rates": {
                     "EUR": 0.9213
+                  },
+                  "inverse": {
+                    "EUR": 1.0854
                   },
                   "converted": {
                     "EUR": 230.33
@@ -4404,8 +4426,8 @@
     "/crypto-price": {
       "post": {
         "operationId": "getCryptoPrice",
-        "summary": "Use when an agent needs the current price of a crypto asset",
-        "description": "Use when an agent needs the current price of a crypto asset: by symbol (BTC, ETH, SOL...) with 24h change, high, low and volume, or any token by contract address and chain (Base, Ethereum, Solana, BSC, Arbitrum, Polygon...). Under 1 s. Price: $0.002 per call via x402 (USDC on Base).",
+        "summary": "Use when an agent needs crypto prices",
+        "description": "Use when an agent needs crypto prices: one or up to 25 assets per call by symbol (BTC,ETH,SOL) with 24h change, high, low and volume; any token by chain:address (base:0x..., solana:...); a historical price at a past time; or, with no input, the majors. Under 1 s. Price: $0.002 per call via x402 (USDC on Base).",
         "tags": [
           "crypto",
           "price",
@@ -4423,28 +4445,36 @@
               "schema": {
                 "type": "object",
                 "properties": {
-                  "symbol": {
+                  "symbols": {
                     "type": "string",
-                    "description": "Asset symbol, e.g. BTC"
+                    "description": "Comma-separated symbols, e.g. BTC,ETH (max 25)"
+                  },
+                  "symbol": {
+                    "type": "string"
+                  },
+                  "tokens": {
+                    "type": "string",
+                    "description": "Comma-separated chain:address, e.g. base:0x532f...,solana:DezX..."
+                  },
+                  "address": {
+                    "type": "string"
+                  },
+                  "chain": {
+                    "type": "string"
+                  },
+                  "at": {
+                    "type": "string",
+                    "description": "Past time (unix seconds or ISO date) for a historical price"
                   },
                   "quote": {
                     "type": "string",
-                    "description": "Quote currency (default USD)"
-                  },
-                  "address": {
-                    "type": "string",
-                    "description": "Token contract address (instead of symbol)"
-                  },
-                  "chain": {
-                    "type": "string",
-                    "description": "Chain for address: base, ethereum, solana, bsc, arbitrum, polygon, optimism, avalanche"
+                    "description": "Quote currency for symbols (default USD)"
                   }
                 },
                 "required": []
               },
               "example": {
-                "symbol": "ETH",
-                "quote": "USD"
+                "symbols": "BTC,ETH,SOL"
               }
             }
           }
@@ -4457,25 +4487,21 @@
                 "schema": {
                   "type": "object",
                   "properties": {
-                    "symbol": {},
-                    "quote": {},
-                    "price": {},
-                    "change24hPct": {},
-                    "high24h": {},
-                    "low24h": {},
-                    "volume24h": {},
-                    "source": {}
+                    "prices": {}
                   }
                 },
                 "example": {
-                  "symbol": "ETH",
-                  "quote": "USD",
-                  "price": 3412.55,
-                  "change24hPct": 2.31,
-                  "high24h": 3450.1,
-                  "low24h": 3301.7,
-                  "volume24h": 182345.2,
-                  "source": "Coinbase"
+                  "prices": [
+                    {
+                      "symbol": "BTC",
+                      "price": 50601.15,
+                      "change24hPct": -9.29,
+                      "high24h": 56010,
+                      "low24h": 50120,
+                      "volume24h": 25110.4,
+                      "source": "Coinbase"
+                    }
+                  ]
                 }
               }
             }
@@ -4501,12 +4527,12 @@
     "/gas-price": {
       "post": {
         "operationId": "getGasPrice",
-        "summary": "Use when an agent is about to send an on-chain transaction and needs current gas prices or",
-        "description": "Use when an agent is about to send an on-chain transaction and needs current gas prices or the cost of a transfer. Live gas price in gwei and the USD cost of a simple transfer on Ethereum, Base, Arbitrum, Optimism, Polygon, BSC and Avalanche (one chain or all). Under 2 s. Price: $0.001 per call via x402 (USDC on Base).",
+        "summary": "Use when an agent is about to send an on-chain transaction and must pick a fee",
+        "description": "Use when an agent is about to send an on-chain transaction and must pick a fee. Live slow/standard/fast priority fees, next base fee (from the last blocks) and the USD cost of a transfer at each speed, on Ethereum, Base, Arbitrum, Optimism, Polygon, BSC and Avalanche (one chain or all). Redundant public RPCs. Under 2 s. Price: $0.001 per call via x402 (USDC on Base).",
         "tags": [
           "gas",
           "gas-price",
-          "ethereum"
+          "fees"
         ],
         "security": [
           {
@@ -4547,10 +4573,21 @@
                 "example": {
                   "chains": [
                     {
-                      "chain": "base",
-                      "gasPriceGwei": 0.012,
-                      "transferCostUsd": 0.0009,
-                      "nativePriceUsd": 3412.5
+                      "chain": "ethereum",
+                      "block": 22000000,
+                      "nextBaseFeeGwei": 0.61,
+                      "slow": {
+                        "gwei": 0.62,
+                        "transferUsd": 0.02
+                      },
+                      "standard": {
+                        "gwei": 0.65,
+                        "transferUsd": 0.021
+                      },
+                      "fast": {
+                        "gwei": 0.9,
+                        "transferUsd": 0.029
+                      }
                     }
                   ]
                 }
@@ -4579,11 +4616,11 @@
       "post": {
         "operationId": "getPredictionMarkets",
         "summary": "Use when an agent needs live crowd odds on a future event (elections, crypto prices, sport",
-        "description": "Use when an agent needs live crowd odds on a future event (elections, crypto prices, sports, macro, tech). Searches active Polymarket markets and returns each question with outcome probabilities, 24h volume, liquidity and end date; without a query returns the most traded markets. Under 2 s. Price: $0.005 per call via x402 (USDC on Base).",
+        "description": "Use when an agent needs live crowd odds on a future event (elections, crypto prices, sports, Fed, tech). Searches Polymarket and Kalshi in one call and returns each market with outcome probabilities, 24h volume, liquidity, close date and link, sorted by activity; no query returns the most traded. Not charged when nothing matches. Under 3 s. Price: $0.005 per call via x402 (USDC on Base).",
         "tags": [
           "prediction-markets",
           "polymarket",
-          "odds"
+          "kalshi"
         ],
         "security": [
           {
@@ -4601,9 +4638,13 @@
                     "type": "string",
                     "description": "Keywords (optional)"
                   },
+                  "venue": {
+                    "type": "string",
+                    "description": "all (default), polymarket or kalshi"
+                  },
                   "limit": {
                     "type": "number",
-                    "description": "Max markets (1-25, default 10)"
+                    "description": "Max markets (1-30, default 10)"
                   }
                 },
                 "required": []
@@ -4631,6 +4672,7 @@
                   "query": "bitcoin",
                   "markets": [
                     {
+                      "venue": "polymarket",
                       "question": "Will Bitcoin reach $150k by December 31?",
                       "outcomes": [
                         {
@@ -4644,7 +4686,7 @@
                       ],
                       "volume24hUsd": 1250000,
                       "liquidityUsd": 830000,
-                      "endDate": "2026-12-31",
+                      "closes": "2026-12-31",
                       "url": "https://polymarket.com/event/..."
                     }
                   ]
@@ -4767,8 +4809,8 @@
     "/wikipedia": {
       "post": {
         "operationId": "getWikipedia",
-        "summary": "Use when an agent needs a quick, reliable summary of a person, company, place or concept",
-        "description": "Use when an agent needs a quick, reliable summary of a person, company, place or concept. Returns the Wikipedia summary, description, image and page link (best match for the query), in any language. Under 1 s. Price: $0.001 per call via x402 (USDC on Base).",
+        "summary": "Use when an agent needs a quick, reliable summary of a person, company, place or concept, ",
+        "description": "Use when an agent needs a quick, reliable summary of a person, company, place or concept, or wants to know what the world is reading today. Best-match Wikipedia summary with description, plain and HTML extract, image, Wikidata ID, last edit and attribution, in any language; or mode \"trending\" for the most-read articles of a day. Under 1 s. Price: $0.001 per call via x402 (USDC on Base).",
         "tags": [
           "wikipedia",
           "knowledge",
@@ -4791,12 +4833,18 @@
                   },
                   "lang": {
                     "type": "string",
-                    "description": "Wikipedia language (default en)"
+                    "description": "Language edition (default en)"
+                  },
+                  "mode": {
+                    "type": "string",
+                    "description": "summary (default) or trending"
+                  },
+                  "date": {
+                    "type": "string",
+                    "description": "For trending: YYYY-MM-DD (default yesterday)"
                   }
                 },
-                "required": [
-                  "query"
-                ]
+                "required": []
               },
               "example": {
                 "query": "Stripe (company)"
@@ -4815,16 +4863,18 @@
                     "title": {},
                     "description": {},
                     "extract": {},
+                    "wikidataId": {},
                     "url": {},
-                    "image": {}
+                    "lastEdited": {}
                   }
                 },
                 "example": {
                   "title": "Stripe, Inc.",
                   "description": "Irish-American financial services company",
-                  "extract": "Stripe, Inc. is an Irish-American multinational financial services...",
+                  "extract": "Stripe, Inc. is...",
+                  "wikidataId": "Q7624104",
                   "url": "https://en.wikipedia.org/wiki/Stripe,_Inc.",
-                  "image": "https://upload.wikimedia.org/..."
+                  "lastEdited": "2026-11-30T10:00:00Z"
                 }
               }
             }
@@ -4936,8 +4986,8 @@
     "/ens": {
       "post": {
         "operationId": "getEns",
-        "summary": "Use when an agent sees an ENS name (vitalik.eth) and needs the wallet address, or has an a",
-        "description": "Use when an agent sees an ENS name (vitalik.eth) and needs the wallet address, or has an address and wants its ENS name and avatar, before sending funds or labeling a wallet. Forward and reverse resolution. Under 2 s. Price: $0.002 per call via x402 (USDC on Base).",
+        "summary": "Use when an agent sees an ENS name (vitalik.eth) and needs the wallet address before sendi",
+        "description": "Use when an agent sees an ENS name (vitalik.eth) and needs the wallet address before sending funds, or has an address and wants its name and profile. Forward and reverse resolution for up to 20 names or addresses per call, with avatar and profile records (X, GitHub, website, email, description). Under 2 s. Price: $0.002 per call via x402 (USDC on Base).",
         "tags": [
           "ens",
           "ethereum",
@@ -4957,15 +5007,17 @@
                 "properties": {
                   "name": {
                     "type": "string",
-                    "description": "ENS name (e.g. vitalik.eth) or 0x address"
+                    "description": "ENS name or 0x address"
+                  },
+                  "names": {
+                    "type": "string",
+                    "description": "Up to 20, comma-separated"
                   }
                 },
-                "required": [
-                  "name"
-                ]
+                "required": []
               },
               "example": {
-                "name": "vitalik.eth"
+                "names": "vitalik.eth,nick.eth"
               }
             }
           }
@@ -4978,17 +5030,23 @@
                 "schema": {
                   "type": "object",
                   "properties": {
-                    "input": {},
-                    "name": {},
-                    "address": {},
-                    "avatar": {}
+                    "results": {}
                   }
                 },
                 "example": {
-                  "input": "vitalik.eth",
-                  "name": "vitalik.eth",
-                  "address": "0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045",
-                  "avatar": "https://..."
+                  "results": [
+                    {
+                      "input": "vitalik.eth",
+                      "name": "vitalik.eth",
+                      "address": "0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045",
+                      "avatar": "https://...",
+                      "records": {
+                        "twitter": "VitalikButerin",
+                        "github": "vbuterin",
+                        "url": "https://vitalik.ca"
+                      }
+                    }
+                  ]
                 }
               }
             }
@@ -5014,8 +5072,8 @@
     "/qr-code": {
       "post": {
         "operationId": "getQrCode",
-        "summary": "Use when an agent needs a QR code for a link, payment address, Wi-Fi login or any text (ti",
-        "description": "Use when an agent needs a QR code for a link, payment address, Wi-Fi login or any text (tickets, flyers, invoices, crypto payments). Returns an SVG and a data URI ready to embed. Instant. Price: $0.001 per call via x402 (USDC on Base).",
+        "summary": "Use when an agent needs a scannable QR code",
+        "description": "Use when an agent needs a scannable QR code: a link, text, Wi-Fi login, contact card (vCard), email, SMS, map location or crypto payment request (ETH, BTC, SOL with amount). Returns PNG and SVG (base64 data URIs), with size, colors and error-correction level. Instant. Price: $0.001 per call via x402 (USDC on Base).",
         "tags": [
           "qr-code",
           "qr",
@@ -5035,20 +5093,86 @@
                 "properties": {
                   "text": {
                     "type": "string",
-                    "description": "Content to encode (max 1,500 chars)"
+                    "description": "Text or URL (type text/url)"
+                  },
+                  "type": {
+                    "type": "string",
+                    "description": "text (default), url, wifi, vcard, email, sms, geo, crypto"
+                  },
+                  "ssid": {
+                    "type": "string"
+                  },
+                  "password": {
+                    "type": "string"
+                  },
+                  "security": {
+                    "type": "string",
+                    "description": "WPA (default), WEP or nopass"
+                  },
+                  "name": {
+                    "type": "string"
+                  },
+                  "phone": {
+                    "type": "string"
+                  },
+                  "email": {
+                    "type": "string"
+                  },
+                  "org": {
+                    "type": "string"
+                  },
+                  "url": {
+                    "type": "string"
+                  },
+                  "subject": {
+                    "type": "string"
+                  },
+                  "body": {
+                    "type": "string"
+                  },
+                  "message": {
+                    "type": "string"
+                  },
+                  "lat": {
+                    "type": "number"
+                  },
+                  "lon": {
+                    "type": "number"
+                  },
+                  "coin": {
+                    "type": "string",
+                    "description": "ethereum, bitcoin or solana"
+                  },
+                  "address": {
+                    "type": "string"
+                  },
+                  "amount": {
+                    "type": "number"
                   },
                   "size": {
                     "type": "number",
-                    "description": "Approximate size in px (default 256)"
+                    "description": "PNG size in px (64-1024, default 300)"
+                  },
+                  "color": {
+                    "type": "string",
+                    "description": "Hex, default #000000"
+                  },
+                  "background": {
+                    "type": "string",
+                    "description": "Hex, default #ffffff"
+                  },
+                  "ecc": {
+                    "type": "string",
+                    "description": "L, M (default), Q or H"
                   }
                 },
-                "required": [
-                  "text"
-                ]
+                "required": []
               },
               "example": {
-                "text": "https://www.aypiai.online",
-                "size": 256
+                "type": "crypto",
+                "coin": "ethereum",
+                "address": "0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045",
+                "amount": 0.01
               }
             }
           }
@@ -5061,15 +5185,17 @@
                 "schema": {
                   "type": "object",
                   "properties": {
-                    "text": {},
-                    "svg": {},
-                    "dataUri": {}
+                    "type": {},
+                    "payload": {},
+                    "png": {},
+                    "svg": {}
                   }
                 },
                 "example": {
-                  "text": "https://www.aypiai.online",
-                  "svg": "<svg ...>",
-                  "dataUri": "data:image/svg+xml;base64,..."
+                  "type": "crypto",
+                  "payload": "ethereum:0xd8dA...6045?value=1e16",
+                  "png": "data:image/png;base64,...",
+                  "svg": "data:image/svg+xml;base64,..."
                 }
               }
             }
@@ -5095,12 +5221,12 @@
     "/holidays": {
       "post": {
         "operationId": "getHolidays",
-        "summary": "Use when an agent schedules meetings, deliveries or campaigns and must avoid public holida",
-        "description": "Use when an agent schedules meetings, deliveries or campaigns and must avoid public holidays. Lists a country's public holidays for a year (or the next upcoming ones) with local names and dates, 100+ countries. Under 1 s. Price: $0.001 per call via x402 (USDC on Base).",
+        "summary": "Use when an agent schedules meetings, deliveries, payroll or campaigns around public holid",
+        "description": "Use when an agent schedules meetings, deliveries, payroll or campaigns around public holidays and business days. Lists a country's public holidays (year or next upcoming, regional too), checks if a date is a business day, adds N business days to a date, counts business days between two dates, and lists long weekends. 100+ countries. Under 1 s. Price: $0.001 per call via x402 (USDC on Base).",
         "tags": [
           "holidays",
-          "calendar",
-          "scheduling"
+          "business-days",
+          "calendar"
         ],
         "security": [
           {
@@ -5116,11 +5242,32 @@
                 "properties": {
                   "country": {
                     "type": "string",
-                    "description": "ISO country code, e.g. US, FR, IE"
+                    "description": "ISO code, e.g. US, FR, IE"
+                  },
+                  "mode": {
+                    "type": "string",
+                    "description": "list (default), next, check, add, count, long-weekends"
                   },
                   "year": {
+                    "type": "number"
+                  },
+                  "date": {
+                    "type": "string",
+                    "description": "YYYY-MM-DD (check/add)"
+                  },
+                  "days": {
                     "type": "number",
-                    "description": "Year (default: next upcoming holidays)"
+                    "description": "Business days to add (add, can be negative)"
+                  },
+                  "from": {
+                    "type": "string"
+                  },
+                  "to": {
+                    "type": "string"
+                  },
+                  "region": {
+                    "type": "string",
+                    "description": "Optional subdivision, e.g. DE-BY, US-CA"
                   }
                 },
                 "required": [
@@ -5129,7 +5276,9 @@
               },
               "example": {
                 "country": "IE",
-                "year": 2027
+                "mode": "add",
+                "date": "2026-12-22",
+                "days": 5
               }
             }
           }
@@ -5143,19 +5292,22 @@
                   "type": "object",
                   "properties": {
                     "country": {},
-                    "year": {},
-                    "holidays": {}
+                    "mode": {},
+                    "date": {},
+                    "days": {},
+                    "result": {},
+                    "skippedHolidays": {}
                   }
                 },
                 "example": {
                   "country": "IE",
-                  "year": 2027,
-                  "holidays": [
-                    {
-                      "date": "2027-01-01",
-                      "name": "New Year's Day",
-                      "localName": "Lá Caille"
-                    }
+                  "mode": "add",
+                  "date": "2026-12-22",
+                  "days": 5,
+                  "result": "2027-01-04",
+                  "skippedHolidays": [
+                    "2026-12-25 Christmas Day",
+                    "2026-12-26 St. Stephen's Day"
                   ]
                 }
               }
@@ -5182,8 +5334,8 @@
     "/ip-info": {
       "post": {
         "operationId": "getIpInfo",
-        "summary": "Use when an agent needs to know where an IP address is and who runs it (fraud checks, logs",
-        "description": "Use when an agent needs to know where an IP address is and who runs it (fraud checks, logs, geo-targeting, abuse reports). Country, region, city, coordinates, timezone, ISP/organization and ASN. Under 1 s. Price: $0.002 per call via x402 (USDC on Base).",
+        "summary": "Use when an agent needs to know where an IP address is and whether it is a real user (frau",
+        "description": "Use when an agent needs to know where an IP address is and whether it is a real user (fraud checks, logs, geo-targeting, abuse reports, signup screening). Country, region, city, coordinates, timezone, ISP, organization and ASN, plus flags for Tor exit nodes, hosting/datacenter and known VPN providers. Under 1 s. Price: $0.001 per call via x402 (USDC on Base).",
         "tags": [
           "ip",
           "geolocation",
@@ -5225,28 +5377,30 @@
                   "type": "object",
                   "properties": {
                     "ip": {},
-                    "country": {},
                     "countryCode": {},
                     "region": {},
                     "city": {},
-                    "latitude": {},
-                    "longitude": {},
                     "timezone": {},
                     "isp": {},
-                    "asn": {}
+                    "asn": {},
+                    "tor": {},
+                    "hosting": {},
+                    "vpn": {},
+                    "risk": {}
                   }
                 },
                 "example": {
                   "ip": "8.8.8.8",
-                  "country": "United States",
                   "countryCode": "US",
                   "region": "California",
                   "city": "Mountain View",
-                  "latitude": 37.39,
-                  "longitude": -122.08,
                   "timezone": "America/Los_Angeles",
                   "isp": "Google LLC",
-                  "asn": 15169
+                  "asn": 15169,
+                  "tor": false,
+                  "hosting": true,
+                  "vpn": false,
+                  "risk": "datacenter"
                 }
               }
             }
@@ -5263,7 +5417,7 @@
         },
         "x-payment-info": {
           "protocol": "x402",
-          "price": "0.002",
+          "price": "0.001",
           "network": "eip155:8453",
           "asset": "USDC"
         }

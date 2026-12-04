@@ -372,19 +372,19 @@ Output: `{"address":"0x098b...2f96","chain":"ethereum","risk":"critical","score"
 
 ### POST /api/weather ($0.002)
 
-Use when an agent needs current weather or a forecast for a place (trip planning, logistics, events, delivery, outdoor plans). Current temperature, feels-like, humidity, wind, precipitation and conditions, plus a 1-7 day daily forecast with rain probability. Any city name or lat/lon. Under 1 s.
+Use when an agent needs current weather or a forecast for any place (trips, logistics, events, delivery, outdoor plans). Current conditions with feels-like, wind and gusts, UV, pressure, clouds and air quality; hourly for the next 24 h; daily up to 16 days with rain chance, sunrise/sunset and moon phase; plus ready-made alerts (heat, freeze, storm, heavy rain, high UV, snow, bad air). City or lat/lon, metric or imperial. Under 1 s.
 
 Input: `{"location":"Dublin","days":3}`
 
-Output: `{"place":{"name":"Dublin","country":"Ireland","latitude":53.33,"longitude":-6.25},"current":{"temperatureC":9.1,"feelsLikeC":6.2,"humidityPct":81,"windKmh":22,"precipitationMm":0,"conditions":"partly cloudy"},"daily":[{"date":"2026-12-04","minC":5,"maxC":10,"rainProbabilityPct":40,"conditions":"light rain"}]}`
+Output: `{"place":{"name":"Dublin","country":"Ireland","timezone":"Europe/Dublin"},"current":{"temperature":9.1,"feelsLike":6.2,"conditions":"partly cloudy","windSpeed":22,"windGusts":41,"uvIndex":1,"usAqi":21},"alerts":[{"date":"2026-12-05","type":"wind","detail":"Gusts up to 74 km/h"}],"daily":[{"date":"2026-12-04","min":5,"max":10,"rainChancePct":40,"moonPhase":"waning gibbous"}]}`
 
 ### POST /api/air-quality ($0.002)
 
-Use when an agent needs the air quality for a place right now (health, travel, outdoor activity). European and US AQI, PM2.5, PM10, ozone, NO2 and a plain-language level. Any city name or lat/lon. Under 1 s.
+Use when an agent needs air quality or pollen for a place (health, allergies, travel, outdoor activity). Current US and European AQI with a plain-language level, PM2.5, PM10, ozone, NO2, CO, dust and UV, pollen levels (Europe), and the worst AQI expected in the next 24 h. City or lat/lon. Under 1 s.
 
 Input: `{"location":"Delhi"}`
 
-Output: `{"place":{"name":"Delhi","country":"India"},"usAqi":168,"europeanAqi":92,"level":"unhealthy","pm2_5":88.4,"pm10":140.2,"ozone":30.1,"no2":41.5}`
+Output: `{"place":{"name":"Delhi","country":"India"},"usAqi":168,"level":"unhealthy","pm2_5":88.4,"next24hMaxUsAqi":190,"pollen":{"grass":0.3}}`
 
 ### POST /api/geocode ($0.001)
 
@@ -396,35 +396,35 @@ Output: `{"query":"Springfield","results":[{"name":"Springfield","country":"Unit
 
 ### POST /api/fx-rate ($0.001)
 
-Use when an agent must convert money between currencies or needs an official exchange rate (pricing, invoices, travel budgets). ECB reference rates for 30+ currencies, latest or for a past date, with the converted amount. Under 1 s.
+Use when an agent must convert money or needs official exchange rates (pricing, invoices, travel budgets, finance reports). ECB reference rates for 30+ currencies: latest or any past date, converted amount and inverse rate, or a history between two dates with average, min, max and % change. Under 1 s.
 
-Input: `{"from":"USD","to":"EUR","amount":250}`
+Input: `{"from":"USD","to":"EUR,GBP","amount":250}`
 
-Output: `{"from":"USD","amount":250,"date":"2026-12-03","rates":{"EUR":0.9213},"converted":{"EUR":230.33}}`
+Output: `{"from":"USD","amount":250,"date":"2026-12-03","rates":{"EUR":0.9213},"inverse":{"EUR":1.0854},"converted":{"EUR":230.33}}`
 
 ### POST /api/crypto-price ($0.002)
 
-Use when an agent needs the current price of a crypto asset: by symbol (BTC, ETH, SOL...) with 24h change, high, low and volume, or any token by contract address and chain (Base, Ethereum, Solana, BSC, Arbitrum, Polygon...). Under 1 s.
+Use when an agent needs crypto prices: one or up to 25 assets per call by symbol (BTC,ETH,SOL) with 24h change, high, low and volume; any token by chain:address (base:0x..., solana:...); a historical price at a past time; or, with no input, the majors. Under 1 s.
 
-Input: `{"symbol":"ETH","quote":"USD"}`
+Input: `{"symbols":"BTC,ETH,SOL"}`
 
-Output: `{"symbol":"ETH","quote":"USD","price":3412.55,"change24hPct":2.31,"high24h":3450.1,"low24h":3301.7,"volume24h":182345.2,"source":"Coinbase"}`
+Output: `{"prices":[{"symbol":"BTC","price":50601.15,"change24hPct":-9.29,"high24h":56010,"low24h":50120,"volume24h":25110.4,"source":"Coinbase"}]}`
 
 ### POST /api/gas-price ($0.001)
 
-Use when an agent is about to send an on-chain transaction and needs current gas prices or the cost of a transfer. Live gas price in gwei and the USD cost of a simple transfer on Ethereum, Base, Arbitrum, Optimism, Polygon, BSC and Avalanche (one chain or all). Under 2 s.
+Use when an agent is about to send an on-chain transaction and must pick a fee. Live slow/standard/fast priority fees, next base fee (from the last blocks) and the USD cost of a transfer at each speed, on Ethereum, Base, Arbitrum, Optimism, Polygon, BSC and Avalanche (one chain or all). Redundant public RPCs. Under 2 s.
 
 Input: `{"chain":"base"}`
 
-Output: `{"chains":[{"chain":"base","gasPriceGwei":0.012,"transferCostUsd":0.0009,"nativePriceUsd":3412.5}]}`
+Output: `{"chains":[{"chain":"ethereum","block":22000000,"nextBaseFeeGwei":0.61,"slow":{"gwei":0.62,"transferUsd":0.02},"standard":{"gwei":0.65,"transferUsd":0.021},"fast":{"gwei":0.9,"transferUsd":0.029}}]}`
 
 ### POST /api/prediction-markets ($0.005)
 
-Use when an agent needs live crowd odds on a future event (elections, crypto prices, sports, macro, tech). Searches active Polymarket markets and returns each question with outcome probabilities, 24h volume, liquidity and end date; without a query returns the most traded markets. Under 2 s.
+Use when an agent needs live crowd odds on a future event (elections, crypto prices, sports, Fed, tech). Searches Polymarket and Kalshi in one call and returns each market with outcome probabilities, 24h volume, liquidity, close date and link, sorted by activity; no query returns the most traded. Not charged when nothing matches. Under 3 s.
 
 Input: `{"query":"bitcoin","limit":5}`
 
-Output: `{"query":"bitcoin","markets":[{"question":"Will Bitcoin reach $150k by December 31?","outcomes":[{"name":"Yes","probability":0.23},{"name":"No","probability":0.77}],"volume24hUsd":1250000,"liquidityUsd":830000,"endDate":"2026-12-31","url":"https://polymarket.com/event/..."}]}`
+Output: `{"query":"bitcoin","markets":[{"venue":"polymarket","question":"Will Bitcoin reach $150k by December 31?","outcomes":[{"name":"Yes","probability":0.23},{"name":"No","probability":0.77}],"volume24hUsd":1250000,"liquidityUsd":830000,"closes":"2026-12-31","url":"https://polymarket.com/event/..."}]}`
 
 ### POST /api/news ($0.005)
 
@@ -436,11 +436,11 @@ Output: `{"query":"Coinbase x402","items":[{"title":"Coinbase expands x402 payme
 
 ### POST /api/wikipedia ($0.001)
 
-Use when an agent needs a quick, reliable summary of a person, company, place or concept. Returns the Wikipedia summary, description, image and page link (best match for the query), in any language. Under 1 s.
+Use when an agent needs a quick, reliable summary of a person, company, place or concept, or wants to know what the world is reading today. Best-match Wikipedia summary with description, plain and HTML extract, image, Wikidata ID, last edit and attribution, in any language; or mode "trending" for the most-read articles of a day. Under 1 s.
 
 Input: `{"query":"Stripe (company)"}`
 
-Output: `{"title":"Stripe, Inc.","description":"Irish-American financial services company","extract":"Stripe, Inc. is an Irish-American multinational financial services...","url":"https://en.wikipedia.org/wiki/Stripe,_Inc.","image":"https://upload.wikimedia.org/..."}`
+Output: `{"title":"Stripe, Inc.","description":"Irish-American financial services company","extract":"Stripe, Inc. is...","wikidataId":"Q7624104","url":"https://en.wikipedia.org/wiki/Stripe,_Inc.","lastEdited":"2026-11-30T10:00:00Z"}`
 
 ### POST /api/domain-available ($0.002)
 
@@ -452,35 +452,35 @@ Output: `{"domain":"myagentshop.com","available":true,"alternatives":[{"domain":
 
 ### POST /api/ens ($0.002)
 
-Use when an agent sees an ENS name (vitalik.eth) and needs the wallet address, or has an address and wants its ENS name and avatar, before sending funds or labeling a wallet. Forward and reverse resolution. Under 2 s.
+Use when an agent sees an ENS name (vitalik.eth) and needs the wallet address before sending funds, or has an address and wants its name and profile. Forward and reverse resolution for up to 20 names or addresses per call, with avatar and profile records (X, GitHub, website, email, description). Under 2 s.
 
-Input: `{"name":"vitalik.eth"}`
+Input: `{"names":"vitalik.eth,nick.eth"}`
 
-Output: `{"input":"vitalik.eth","name":"vitalik.eth","address":"0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045","avatar":"https://..."}`
+Output: `{"results":[{"input":"vitalik.eth","name":"vitalik.eth","address":"0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045","avatar":"https://...","records":{"twitter":"VitalikButerin","github":"vbuterin","url":"https://vitalik.ca"}}]}`
 
 ### POST /api/qr-code ($0.001)
 
-Use when an agent needs a QR code for a link, payment address, Wi-Fi login or any text (tickets, flyers, invoices, crypto payments). Returns an SVG and a data URI ready to embed. Instant.
+Use when an agent needs a scannable QR code: a link, text, Wi-Fi login, contact card (vCard), email, SMS, map location or crypto payment request (ETH, BTC, SOL with amount). Returns PNG and SVG (base64 data URIs), with size, colors and error-correction level. Instant.
 
-Input: `{"text":"https://www.aypiai.online","size":256}`
+Input: `{"type":"crypto","coin":"ethereum","address":"0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045","amount":0.01}`
 
-Output: `{"text":"https://www.aypiai.online","svg":"<svg ...>","dataUri":"data:image/svg+xml;base64,..."}`
+Output: `{"type":"crypto","payload":"ethereum:0xd8dA...6045?value=1e16","png":"data:image/png;base64,...","svg":"data:image/svg+xml;base64,..."}`
 
 ### POST /api/holidays ($0.001)
 
-Use when an agent schedules meetings, deliveries or campaigns and must avoid public holidays. Lists a country's public holidays for a year (or the next upcoming ones) with local names and dates, 100+ countries. Under 1 s.
+Use when an agent schedules meetings, deliveries, payroll or campaigns around public holidays and business days. Lists a country's public holidays (year or next upcoming, regional too), checks if a date is a business day, adds N business days to a date, counts business days between two dates, and lists long weekends. 100+ countries. Under 1 s.
 
-Input: `{"country":"IE","year":2027}`
+Input: `{"country":"IE","mode":"add","date":"2026-12-22","days":5}`
 
-Output: `{"country":"IE","year":2027,"holidays":[{"date":"2027-01-01","name":"New Year's Day","localName":"Lá Caille"}]}`
+Output: `{"country":"IE","mode":"add","date":"2026-12-22","days":5,"result":"2027-01-04","skippedHolidays":["2026-12-25 Christmas Day","2026-12-26 St. Stephen's Day"]}`
 
-### POST /api/ip-info ($0.002)
+### POST /api/ip-info ($0.001)
 
-Use when an agent needs to know where an IP address is and who runs it (fraud checks, logs, geo-targeting, abuse reports). Country, region, city, coordinates, timezone, ISP/organization and ASN. Under 1 s.
+Use when an agent needs to know where an IP address is and whether it is a real user (fraud checks, logs, geo-targeting, abuse reports, signup screening). Country, region, city, coordinates, timezone, ISP, organization and ASN, plus flags for Tor exit nodes, hosting/datacenter and known VPN providers. Under 1 s.
 
 Input: `{"ip":"8.8.8.8"}`
 
-Output: `{"ip":"8.8.8.8","country":"United States","countryCode":"US","region":"California","city":"Mountain View","latitude":37.39,"longitude":-122.08,"timezone":"America/Los_Angeles","isp":"Google LLC","asn":15169}`
+Output: `{"ip":"8.8.8.8","countryCode":"US","region":"California","city":"Mountain View","timezone":"America/Los_Angeles","isp":"Google LLC","asn":15169,"tor":false,"hosting":true,"vpn":false,"risk":"datacenter"}`
 
 ## Option 1 — x402 (recommended, automatic)
 

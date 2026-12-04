@@ -779,7 +779,7 @@
     },
     {
       "name": "weather",
-      "description": "Use when an agent needs current weather or a forecast for a place (trip planning, logistics, events, delivery, outdoor plans) ($0.002)",
+      "description": "Use when an agent needs current weather or a forecast for any place (trips, logistics, events, delivery, outdoor plans) ($0.002)",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -795,7 +795,11 @@
           },
           "days": {
             "type": "number",
-            "description": "Forecast days (1-7, default 3)"
+            "description": "Forecast days (1-16, default 7)"
+          },
+          "hourly": {
+            "type": "boolean",
+            "description": "Include next 24 hours (default true)"
           },
           "units": {
             "type": "string",
@@ -807,7 +811,7 @@
     },
     {
       "name": "air_quality",
-      "description": "Use when an agent needs the air quality for a place right now (health, travel, outdoor activity) ($0.002)",
+      "description": "Use when an agent needs air quality or pollen for a place (health, allergies, travel, outdoor activity) ($0.002)",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -847,24 +851,32 @@
     },
     {
       "name": "fx_rate",
-      "description": "Use when an agent must convert money between currencies or needs an official exchange rate (pricing, invoices, travel budgets) ($0.001)",
+      "description": "Use when an agent must convert money or needs official exchange rates (pricing, invoices, travel budgets, finance reports) ($0.001)",
       "inputSchema": {
         "type": "object",
         "properties": {
           "from": {
             "type": "string",
-            "description": "ISO currency code, e.g. USD"
+            "description": "ISO code, e.g. USD"
           },
           "to": {
             "type": "string",
-            "description": "One code or comma-separated codes, e.g. EUR or EUR,GBP"
+            "description": "One or more codes, comma-separated"
           },
           "amount": {
             "type": "number"
           },
           "date": {
             "type": "string",
-            "description": "Optional YYYY-MM-DD"
+            "description": "YYYY-MM-DD for a past rate"
+          },
+          "start": {
+            "type": "string",
+            "description": "History start YYYY-MM-DD"
+          },
+          "end": {
+            "type": "string",
+            "description": "History end YYYY-MM-DD (default today)"
           }
         },
         "required": [
@@ -875,25 +887,34 @@
     },
     {
       "name": "crypto_price",
-      "description": "Use when an agent needs the current price of a crypto asset ($0.002)",
+      "description": "Use when an agent needs crypto prices ($0.002)",
       "inputSchema": {
         "type": "object",
         "properties": {
-          "symbol": {
+          "symbols": {
             "type": "string",
-            "description": "Asset symbol, e.g. BTC"
+            "description": "Comma-separated symbols, e.g. BTC,ETH (max 25)"
+          },
+          "symbol": {
+            "type": "string"
+          },
+          "tokens": {
+            "type": "string",
+            "description": "Comma-separated chain:address, e.g. base:0x532f...,solana:DezX..."
+          },
+          "address": {
+            "type": "string"
+          },
+          "chain": {
+            "type": "string"
+          },
+          "at": {
+            "type": "string",
+            "description": "Past time (unix seconds or ISO date) for a historical price"
           },
           "quote": {
             "type": "string",
-            "description": "Quote currency (default USD)"
-          },
-          "address": {
-            "type": "string",
-            "description": "Token contract address (instead of symbol)"
-          },
-          "chain": {
-            "type": "string",
-            "description": "Chain for address: base, ethereum, solana, bsc, arbitrum, polygon, optimism, avalanche"
+            "description": "Quote currency for symbols (default USD)"
           }
         },
         "required": []
@@ -901,7 +922,7 @@
     },
     {
       "name": "gas_price",
-      "description": "Use when an agent is about to send an on-chain transaction and needs current gas prices or the cost of a transfer ($0.001)",
+      "description": "Use when an agent is about to send an on-chain transaction and must pick a fee ($0.001)",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -915,7 +936,7 @@
     },
     {
       "name": "prediction_markets",
-      "description": "Use when an agent needs live crowd odds on a future event (elections, crypto prices, sports, macro, tech) ($0.005)",
+      "description": "Use when an agent needs live crowd odds on a future event (elections, crypto prices, sports, Fed, tech) ($0.005)",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -923,9 +944,13 @@
             "type": "string",
             "description": "Keywords (optional)"
           },
+          "venue": {
+            "type": "string",
+            "description": "all (default), polymarket or kalshi"
+          },
           "limit": {
             "type": "number",
-            "description": "Max markets (1-25, default 10)"
+            "description": "Max markets (1-30, default 10)"
           }
         },
         "required": []
@@ -961,7 +986,7 @@
     },
     {
       "name": "wikipedia",
-      "description": "Use when an agent needs a quick, reliable summary of a person, company, place or concept ($0.001)",
+      "description": "Use when an agent needs a quick, reliable summary of a person, company, place or concept, or wants to know what the world is reading today ($0.001)",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -970,12 +995,18 @@
           },
           "lang": {
             "type": "string",
-            "description": "Wikipedia language (default en)"
+            "description": "Language edition (default en)"
+          },
+          "mode": {
+            "type": "string",
+            "description": "summary (default) or trending"
+          },
+          "date": {
+            "type": "string",
+            "description": "For trending: YYYY-MM-DD (default yesterday)"
           }
         },
-        "required": [
-          "query"
-        ]
+        "required": []
       }
     },
     {
@@ -1000,53 +1031,140 @@
     },
     {
       "name": "ens",
-      "description": "Use when an agent sees an ENS name (vitalik.eth) and needs the wallet address, or has an address and wants its ENS name and avatar, before sending funds or labeling a wallet ($0.002)",
+      "description": "Use when an agent sees an ENS name (vitalik.eth) and needs the wallet address before sending funds, or has an address and wants its name and profile ($0.002)",
       "inputSchema": {
         "type": "object",
         "properties": {
           "name": {
             "type": "string",
-            "description": "ENS name (e.g. vitalik.eth) or 0x address"
+            "description": "ENS name or 0x address"
+          },
+          "names": {
+            "type": "string",
+            "description": "Up to 20, comma-separated"
           }
         },
-        "required": [
-          "name"
-        ]
+        "required": []
       }
     },
     {
       "name": "qr_code",
-      "description": "Use when an agent needs a QR code for a link, payment address, Wi-Fi login or any text (tickets, flyers, invoices, crypto payments) ($0.001)",
+      "description": "Use when an agent needs a scannable QR code ($0.001)",
       "inputSchema": {
         "type": "object",
         "properties": {
           "text": {
             "type": "string",
-            "description": "Content to encode (max 1,500 chars)"
+            "description": "Text or URL (type text/url)"
+          },
+          "type": {
+            "type": "string",
+            "description": "text (default), url, wifi, vcard, email, sms, geo, crypto"
+          },
+          "ssid": {
+            "type": "string"
+          },
+          "password": {
+            "type": "string"
+          },
+          "security": {
+            "type": "string",
+            "description": "WPA (default), WEP or nopass"
+          },
+          "name": {
+            "type": "string"
+          },
+          "phone": {
+            "type": "string"
+          },
+          "email": {
+            "type": "string"
+          },
+          "org": {
+            "type": "string"
+          },
+          "url": {
+            "type": "string"
+          },
+          "subject": {
+            "type": "string"
+          },
+          "body": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          },
+          "lat": {
+            "type": "number"
+          },
+          "lon": {
+            "type": "number"
+          },
+          "coin": {
+            "type": "string",
+            "description": "ethereum, bitcoin or solana"
+          },
+          "address": {
+            "type": "string"
+          },
+          "amount": {
+            "type": "number"
           },
           "size": {
             "type": "number",
-            "description": "Approximate size in px (default 256)"
+            "description": "PNG size in px (64-1024, default 300)"
+          },
+          "color": {
+            "type": "string",
+            "description": "Hex, default #000000"
+          },
+          "background": {
+            "type": "string",
+            "description": "Hex, default #ffffff"
+          },
+          "ecc": {
+            "type": "string",
+            "description": "L, M (default), Q or H"
           }
         },
-        "required": [
-          "text"
-        ]
+        "required": []
       }
     },
     {
       "name": "holidays",
-      "description": "Use when an agent schedules meetings, deliveries or campaigns and must avoid public holidays ($0.001)",
+      "description": "Use when an agent schedules meetings, deliveries, payroll or campaigns around public holidays and business days ($0.001)",
       "inputSchema": {
         "type": "object",
         "properties": {
           "country": {
             "type": "string",
-            "description": "ISO country code, e.g. US, FR, IE"
+            "description": "ISO code, e.g. US, FR, IE"
+          },
+          "mode": {
+            "type": "string",
+            "description": "list (default), next, check, add, count, long-weekends"
           },
           "year": {
+            "type": "number"
+          },
+          "date": {
+            "type": "string",
+            "description": "YYYY-MM-DD (check/add)"
+          },
+          "days": {
             "type": "number",
-            "description": "Year (default: next upcoming holidays)"
+            "description": "Business days to add (add, can be negative)"
+          },
+          "from": {
+            "type": "string"
+          },
+          "to": {
+            "type": "string"
+          },
+          "region": {
+            "type": "string",
+            "description": "Optional subdivision, e.g. DE-BY, US-CA"
           }
         },
         "required": [
@@ -1056,7 +1174,7 @@
     },
     {
       "name": "ip_info",
-      "description": "Use when an agent needs to know where an IP address is and who runs it (fraud checks, logs, geo-targeting, abuse reports) ($0.002)",
+      "description": "Use when an agent needs to know where an IP address is and whether it is a real user (fraud checks, logs, geo-targeting, abuse reports, signup screening) ($0.001)",
       "inputSchema": {
         "type": "object",
         "properties": {

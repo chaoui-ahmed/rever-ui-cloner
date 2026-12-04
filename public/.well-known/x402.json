@@ -1628,12 +1628,13 @@
       "scheme": "exact",
       "price": "$0.002",
       "amount": "2000",
-      "description": "Use when an agent needs current weather or a forecast for a place (trip planning, logistics, events, delivery, outdoor plans). Current temperature, feels-like, humidity, wind, precipitation and conditions, plus a 1-7 day daily forecast with rain probability. Any city name or lat/lon. Under 1 s.",
+      "description": "Use when an agent needs current weather or a forecast for any place (trips, logistics, events, delivery, outdoor plans). Current conditions with feels-like, wind and gusts, UV, pressure, clouds and air quality; hourly for the next 24 h; daily up to 16 days with rain chance, sunrise/sunset and moon phase; plus ready-made alerts (heat, freeze, storm, heavy rain, high UV, snow, bad air). City or lat/lon, metric or imperial. Under 1 s.",
       "tags": [
         "weather",
         "forecast",
         "temperature",
         "rain",
+        "alerts",
         "travel",
         "logistics",
         "planning"
@@ -1659,7 +1660,11 @@
             },
             "days": {
               "type": "number",
-              "description": "Forecast days (1-7, default 3)"
+              "description": "Forecast days (1-16, default 7)"
+            },
+            "hourly": {
+              "type": "boolean",
+              "description": "Include next 24 hours (default true)"
             },
             "units": {
               "type": "string",
@@ -1676,13 +1681,14 @@
       "scheme": "exact",
       "price": "$0.002",
       "amount": "2000",
-      "description": "Use when an agent needs the air quality for a place right now (health, travel, outdoor activity). European and US AQI, PM2.5, PM10, ozone, NO2 and a plain-language level. Any city name or lat/lon. Under 1 s.",
+      "description": "Use when an agent needs air quality or pollen for a place (health, allergies, travel, outdoor activity). Current US and European AQI with a plain-language level, PM2.5, PM10, ozone, NO2, CO, dust and UV, pollen levels (Europe), and the worst AQI expected in the next 24 h. City or lat/lon. Under 1 s.",
       "tags": [
         "air-quality",
         "aqi",
         "pollution",
+        "pollen",
         "health",
-        "pm2.5",
+        "allergy",
         "environment",
         "travel"
       ],
@@ -1755,7 +1761,7 @@
       "scheme": "exact",
       "price": "$0.001",
       "amount": "1000",
-      "description": "Use when an agent must convert money between currencies or needs an official exchange rate (pricing, invoices, travel budgets). ECB reference rates for 30+ currencies, latest or for a past date, with the converted amount. Under 1 s.",
+      "description": "Use when an agent must convert money or needs official exchange rates (pricing, invoices, travel budgets, finance reports). ECB reference rates for 30+ currencies: latest or any past date, converted amount and inverse rate, or a history between two dates with average, min, max and % change. Under 1 s.",
       "tags": [
         "currency",
         "exchange-rate",
@@ -1763,13 +1769,14 @@
         "conversion",
         "finance",
         "pricing",
-        "ecb"
+        "ecb",
+        "history"
       ],
       "input": {
         "contentType": "application/json",
         "example": {
           "from": "USD",
-          "to": "EUR",
+          "to": "EUR,GBP",
           "amount": 250
         },
         "schema": {
@@ -1777,18 +1784,26 @@
           "properties": {
             "from": {
               "type": "string",
-              "description": "ISO currency code, e.g. USD"
+              "description": "ISO code, e.g. USD"
             },
             "to": {
               "type": "string",
-              "description": "One code or comma-separated codes, e.g. EUR or EUR,GBP"
+              "description": "One or more codes, comma-separated"
             },
             "amount": {
               "type": "number"
             },
             "date": {
               "type": "string",
-              "description": "Optional YYYY-MM-DD"
+              "description": "YYYY-MM-DD for a past rate"
+            },
+            "start": {
+              "type": "string",
+              "description": "History start YYYY-MM-DD"
+            },
+            "end": {
+              "type": "string",
+              "description": "History end YYYY-MM-DD (default today)"
             }
           },
           "required": [
@@ -1804,7 +1819,7 @@
       "scheme": "exact",
       "price": "$0.002",
       "amount": "2000",
-      "description": "Use when an agent needs the current price of a crypto asset: by symbol (BTC, ETH, SOL...) with 24h change, high, low and volume, or any token by contract address and chain (Base, Ethereum, Solana, BSC, Arbitrum, Polygon...). Under 1 s.",
+      "description": "Use when an agent needs crypto prices: one or up to 25 assets per call by symbol (BTC,ETH,SOL) with 24h change, high, low and volume; any token by chain:address (base:0x..., solana:...); a historical price at a past time; or, with no input, the majors. Under 1 s.",
       "tags": [
         "crypto",
         "price",
@@ -1812,32 +1827,41 @@
         "ethereum",
         "token-price",
         "market-data",
-        "trading"
+        "trading",
+        "portfolio"
       ],
       "input": {
         "contentType": "application/json",
         "example": {
-          "symbol": "ETH",
-          "quote": "USD"
+          "symbols": "BTC,ETH,SOL"
         },
         "schema": {
           "type": "object",
           "properties": {
-            "symbol": {
+            "symbols": {
               "type": "string",
-              "description": "Asset symbol, e.g. BTC"
+              "description": "Comma-separated symbols, e.g. BTC,ETH (max 25)"
+            },
+            "symbol": {
+              "type": "string"
+            },
+            "tokens": {
+              "type": "string",
+              "description": "Comma-separated chain:address, e.g. base:0x532f...,solana:DezX..."
+            },
+            "address": {
+              "type": "string"
+            },
+            "chain": {
+              "type": "string"
+            },
+            "at": {
+              "type": "string",
+              "description": "Past time (unix seconds or ISO date) for a historical price"
             },
             "quote": {
               "type": "string",
-              "description": "Quote currency (default USD)"
-            },
-            "address": {
-              "type": "string",
-              "description": "Token contract address (instead of symbol)"
-            },
-            "chain": {
-              "type": "string",
-              "description": "Chain for address: base, ethereum, solana, bsc, arbitrum, polygon, optimism, avalanche"
+              "description": "Quote currency for symbols (default USD)"
             }
           },
           "required": []
@@ -1850,13 +1874,14 @@
       "scheme": "exact",
       "price": "$0.001",
       "amount": "1000",
-      "description": "Use when an agent is about to send an on-chain transaction and needs current gas prices or the cost of a transfer. Live gas price in gwei and the USD cost of a simple transfer on Ethereum, Base, Arbitrum, Optimism, Polygon, BSC and Avalanche (one chain or all). Under 2 s.",
+      "description": "Use when an agent is about to send an on-chain transaction and must pick a fee. Live slow/standard/fast priority fees, next base fee (from the last blocks) and the USD cost of a transfer at each speed, on Ethereum, Base, Arbitrum, Optimism, Polygon, BSC and Avalanche (one chain or all). Redundant public RPCs. Under 2 s.",
       "tags": [
         "gas",
         "gas-price",
+        "fees",
+        "eip-1559",
         "ethereum",
         "base",
-        "fees",
         "transactions",
         "evm"
       ],
@@ -1883,10 +1908,11 @@
       "scheme": "exact",
       "price": "$0.005",
       "amount": "5000",
-      "description": "Use when an agent needs live crowd odds on a future event (elections, crypto prices, sports, macro, tech). Searches active Polymarket markets and returns each question with outcome probabilities, 24h volume, liquidity and end date; without a query returns the most traded markets. Under 2 s.",
+      "description": "Use when an agent needs live crowd odds on a future event (elections, crypto prices, sports, Fed, tech). Searches Polymarket and Kalshi in one call and returns each market with outcome probabilities, 24h volume, liquidity, close date and link, sorted by activity; no query returns the most traded. Not charged when nothing matches. Under 3 s.",
       "tags": [
         "prediction-markets",
         "polymarket",
+        "kalshi",
         "odds",
         "forecasting",
         "probability",
@@ -1906,9 +1932,13 @@
               "type": "string",
               "description": "Keywords (optional)"
             },
+            "venue": {
+              "type": "string",
+              "description": "all (default), polymarket or kalshi"
+            },
             "limit": {
               "type": "number",
-              "description": "Max markets (1-25, default 10)"
+              "description": "Max markets (1-30, default 10)"
             }
           },
           "required": []
@@ -1969,7 +1999,7 @@
       "scheme": "exact",
       "price": "$0.001",
       "amount": "1000",
-      "description": "Use when an agent needs a quick, reliable summary of a person, company, place or concept. Returns the Wikipedia summary, description, image and page link (best match for the query), in any language. Under 1 s.",
+      "description": "Use when an agent needs a quick, reliable summary of a person, company, place or concept, or wants to know what the world is reading today. Best-match Wikipedia summary with description, plain and HTML extract, image, Wikidata ID, last edit and attribution, in any language; or mode \"trending\" for the most-read articles of a day. Under 1 s.",
       "tags": [
         "wikipedia",
         "knowledge",
@@ -1977,7 +2007,8 @@
         "facts",
         "research",
         "entities",
-        "encyclopedia"
+        "wikidata",
+        "trending"
       ],
       "input": {
         "contentType": "application/json",
@@ -1992,12 +2023,18 @@
             },
             "lang": {
               "type": "string",
-              "description": "Wikipedia language (default en)"
+              "description": "Language edition (default en)"
+            },
+            "mode": {
+              "type": "string",
+              "description": "summary (default) or trending"
+            },
+            "date": {
+              "type": "string",
+              "description": "For trending: YYYY-MM-DD (default yesterday)"
             }
           },
-          "required": [
-            "query"
-          ]
+          "required": []
         }
       }
     },
@@ -2047,7 +2084,7 @@
       "scheme": "exact",
       "price": "$0.002",
       "amount": "2000",
-      "description": "Use when an agent sees an ENS name (vitalik.eth) and needs the wallet address, or has an address and wants its ENS name and avatar, before sending funds or labeling a wallet. Forward and reverse resolution. Under 2 s.",
+      "description": "Use when an agent sees an ENS name (vitalik.eth) and needs the wallet address before sending funds, or has an address and wants its name and profile. Forward and reverse resolution for up to 20 names or addresses per call, with avatar and profile records (X, GitHub, website, email, description). Under 2 s.",
       "tags": [
         "ens",
         "ethereum",
@@ -2055,24 +2092,27 @@
         "name-resolution",
         "web3",
         "identity",
-        "address"
+        "address",
+        "profile"
       ],
       "input": {
         "contentType": "application/json",
         "example": {
-          "name": "vitalik.eth"
+          "names": "vitalik.eth,nick.eth"
         },
         "schema": {
           "type": "object",
           "properties": {
             "name": {
               "type": "string",
-              "description": "ENS name (e.g. vitalik.eth) or 0x address"
+              "description": "ENS name or 0x address"
+            },
+            "names": {
+              "type": "string",
+              "description": "Up to 20, comma-separated"
             }
           },
-          "required": [
-            "name"
-          ]
+          "required": []
         }
       }
     },
@@ -2082,37 +2122,104 @@
       "scheme": "exact",
       "price": "$0.001",
       "amount": "1000",
-      "description": "Use when an agent needs a QR code for a link, payment address, Wi-Fi login or any text (tickets, flyers, invoices, crypto payments). Returns an SVG and a data URI ready to embed. Instant.",
+      "description": "Use when an agent needs a scannable QR code: a link, text, Wi-Fi login, contact card (vCard), email, SMS, map location or crypto payment request (ETH, BTC, SOL with amount). Returns PNG and SVG (base64 data URIs), with size, colors and error-correction level. Instant.",
       "tags": [
         "qr-code",
         "qr",
         "generator",
+        "png",
         "svg",
-        "payments",
-        "marketing",
-        "image"
+        "wifi",
+        "vcard",
+        "crypto-payments"
       ],
       "input": {
         "contentType": "application/json",
         "example": {
-          "text": "https://www.aypiai.online",
-          "size": 256
+          "type": "crypto",
+          "coin": "ethereum",
+          "address": "0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045",
+          "amount": 0.01
         },
         "schema": {
           "type": "object",
           "properties": {
             "text": {
               "type": "string",
-              "description": "Content to encode (max 1,500 chars)"
+              "description": "Text or URL (type text/url)"
+            },
+            "type": {
+              "type": "string",
+              "description": "text (default), url, wifi, vcard, email, sms, geo, crypto"
+            },
+            "ssid": {
+              "type": "string"
+            },
+            "password": {
+              "type": "string"
+            },
+            "security": {
+              "type": "string",
+              "description": "WPA (default), WEP or nopass"
+            },
+            "name": {
+              "type": "string"
+            },
+            "phone": {
+              "type": "string"
+            },
+            "email": {
+              "type": "string"
+            },
+            "org": {
+              "type": "string"
+            },
+            "url": {
+              "type": "string"
+            },
+            "subject": {
+              "type": "string"
+            },
+            "body": {
+              "type": "string"
+            },
+            "message": {
+              "type": "string"
+            },
+            "lat": {
+              "type": "number"
+            },
+            "lon": {
+              "type": "number"
+            },
+            "coin": {
+              "type": "string",
+              "description": "ethereum, bitcoin or solana"
+            },
+            "address": {
+              "type": "string"
+            },
+            "amount": {
+              "type": "number"
             },
             "size": {
               "type": "number",
-              "description": "Approximate size in px (default 256)"
+              "description": "PNG size in px (64-1024, default 300)"
+            },
+            "color": {
+              "type": "string",
+              "description": "Hex, default #000000"
+            },
+            "background": {
+              "type": "string",
+              "description": "Hex, default #ffffff"
+            },
+            "ecc": {
+              "type": "string",
+              "description": "L, M (default), Q or H"
             }
           },
-          "required": [
-            "text"
-          ]
+          "required": []
         }
       }
     },
@@ -2122,13 +2229,14 @@
       "scheme": "exact",
       "price": "$0.001",
       "amount": "1000",
-      "description": "Use when an agent schedules meetings, deliveries or campaigns and must avoid public holidays. Lists a country's public holidays for a year (or the next upcoming ones) with local names and dates, 100+ countries. Under 1 s.",
+      "description": "Use when an agent schedules meetings, deliveries, payroll or campaigns around public holidays and business days. Lists a country's public holidays (year or next upcoming, regional too), checks if a date is a business day, adds N business days to a date, counts business days between two dates, and lists long weekends. 100+ countries. Under 1 s.",
       "tags": [
         "holidays",
+        "business-days",
         "calendar",
         "scheduling",
+        "working-days",
         "public-holidays",
-        "business-days",
         "planning",
         "hr"
       ],
@@ -2136,18 +2244,41 @@
         "contentType": "application/json",
         "example": {
           "country": "IE",
-          "year": 2027
+          "mode": "add",
+          "date": "2026-12-22",
+          "days": 5
         },
         "schema": {
           "type": "object",
           "properties": {
             "country": {
               "type": "string",
-              "description": "ISO country code, e.g. US, FR, IE"
+              "description": "ISO code, e.g. US, FR, IE"
+            },
+            "mode": {
+              "type": "string",
+              "description": "list (default), next, check, add, count, long-weekends"
             },
             "year": {
+              "type": "number"
+            },
+            "date": {
+              "type": "string",
+              "description": "YYYY-MM-DD (check/add)"
+            },
+            "days": {
               "type": "number",
-              "description": "Year (default: next upcoming holidays)"
+              "description": "Business days to add (add, can be negative)"
+            },
+            "from": {
+              "type": "string"
+            },
+            "to": {
+              "type": "string"
+            },
+            "region": {
+              "type": "string",
+              "description": "Optional subdivision, e.g. DE-BY, US-CA"
             }
           },
           "required": [
@@ -2160,15 +2291,16 @@
       "resource": "https://www.aypiai.online/api/ip-info",
       "method": "POST",
       "scheme": "exact",
-      "price": "$0.002",
-      "amount": "2000",
-      "description": "Use when an agent needs to know where an IP address is and who runs it (fraud checks, logs, geo-targeting, abuse reports). Country, region, city, coordinates, timezone, ISP/organization and ASN. Under 1 s.",
+      "price": "$0.001",
+      "amount": "1000",
+      "description": "Use when an agent needs to know where an IP address is and whether it is a real user (fraud checks, logs, geo-targeting, abuse reports, signup screening). Country, region, city, coordinates, timezone, ISP, organization and ASN, plus flags for Tor exit nodes, hosting/datacenter and known VPN providers. Under 1 s.",
       "tags": [
         "ip",
         "geolocation",
         "ip-lookup",
         "asn",
-        "isp",
+        "vpn-detection",
+        "tor",
         "fraud",
         "security"
       ],

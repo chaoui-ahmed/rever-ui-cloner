@@ -68,29 +68,29 @@ No account needed. AI agents pay per request ($0.001 to $0.05) in USDC on Base w
 - `/api/url-safety` ($0.005): Use when an agent is about to open, click, summarize or share a link and needs to know if it is phishing, a scam or malware bait
 - `/api/email-verify` ($0.002): Use when an agent collects, cleans or sends to an email address and needs to know if it can receive mail
 - `/api/phone-validate` ($0.002): Use when an agent needs to check, normalize or format a phone number before saving, calling or texting it
-- `/api/ip-info` ($0.002): Use when an agent needs to know where an IP address is and who runs it (fraud checks, logs, geo-targeting, abuse reports)
+- `/api/ip-info` ($0.001): Use when an agent needs to know where an IP address is and whether it is a real user (fraud checks, logs, geo-targeting, abuse reports, signup screening)
 
 ### Markets and money
 
-- `/api/crypto-price` ($0.002): Use when an agent needs the current price of a crypto asset
-- `/api/gas-price` ($0.001): Use when an agent is about to send an on-chain transaction and needs current gas prices or the cost of a transfer
-- `/api/prediction-markets` ($0.005): Use when an agent needs live crowd odds on a future event (elections, crypto prices, sports, macro, tech)
-- `/api/fx-rate` ($0.001): Use when an agent must convert money between currencies or needs an official exchange rate (pricing, invoices, travel budgets)
-- `/api/ens` ($0.002): Use when an agent sees an ENS name (vitalik.eth) and needs the wallet address, or has an address and wants its ENS name and avatar, before sending funds or labeling a wallet
+- `/api/crypto-price` ($0.002): Use when an agent needs crypto prices
+- `/api/gas-price` ($0.001): Use when an agent is about to send an on-chain transaction and must pick a fee
+- `/api/prediction-markets` ($0.005): Use when an agent needs live crowd odds on a future event (elections, crypto prices, sports, Fed, tech)
+- `/api/fx-rate` ($0.001): Use when an agent must convert money or needs official exchange rates (pricing, invoices, travel budgets, finance reports)
+- `/api/ens` ($0.002): Use when an agent sees an ENS name (vitalik.eth) and needs the wallet address before sending funds, or has an address and wants its name and profile
 
 ### World data
 
-- `/api/weather` ($0.002): Use when an agent needs current weather or a forecast for a place (trip planning, logistics, events, delivery, outdoor plans)
-- `/api/air-quality` ($0.002): Use when an agent needs the air quality for a place right now (health, travel, outdoor activity)
+- `/api/weather` ($0.002): Use when an agent needs current weather or a forecast for any place (trips, logistics, events, delivery, outdoor plans)
+- `/api/air-quality` ($0.002): Use when an agent needs air quality or pollen for a place (health, allergies, travel, outdoor activity)
 - `/api/geocode` ($0.001): Use when an agent needs coordinates, country, region, timezone or local time for a place name (maps, logistics, scheduling across timezones)
-- `/api/holidays` ($0.001): Use when an agent schedules meetings, deliveries or campaigns and must avoid public holidays
+- `/api/holidays` ($0.001): Use when an agent schedules meetings, deliveries, payroll or campaigns around public holidays and business days
 - `/api/news` ($0.005): Use when an agent needs the latest news about a company, person, token, place or topic
-- `/api/wikipedia` ($0.001): Use when an agent needs a quick, reliable summary of a person, company, place or concept
+- `/api/wikipedia` ($0.001): Use when an agent needs a quick, reliable summary of a person, company, place or concept, or wants to know what the world is reading today
 
 ### Builders
 
 - `/api/domain-available` ($0.002): Use when an agent is naming a product, company or project and needs to know if a domain is free to register
-- `/api/qr-code` ($0.001): Use when an agent needs a QR code for a link, payment address, Wi-Fi login or any text (tickets, flyers, invoices, crypto payments)
+- `/api/qr-code` ($0.001): Use when an agent needs a scannable QR code
 
 ### Design and visuals
 

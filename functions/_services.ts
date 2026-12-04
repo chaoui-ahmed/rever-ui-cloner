@@ -357,9 +357,12 @@ const PRICE_OVERRIDES: Record<string, string> = { "/api/token-check": "0.01", "/
 const MAX_DESC = 450;
 function agentFirst(d: ServiceDef): ServiceDef {
   const price = PRICE_OVERRIDES[d.path] ?? d.priceUsd;
-  if (d.description.startsWith("Use when")) return { ...d, priceUsd: price };
-  const lead = USE_WHEN[d.path];
-  if (!lead) return { ...d, priceUsd: price };
+  const lead = d.description.startsWith("Use when") ? null : USE_WHEN[d.path];
+  if (!lead) {
+    let desc = d.description;
+    while (desc.length > MAX_DESC && desc.includes(". ")) desc = desc.slice(0, desc.lastIndexOf(". ", desc.length - 2) + 1);
+    return { ...d, priceUsd: price, description: desc.slice(0, MAX_DESC) };
+  }
   let rest = d.description;
   let desc = `${lead}. ${rest}`;
   while (desc.length > MAX_DESC && rest.includes(". ")) { rest = rest.slice(0, rest.lastIndexOf(". ", rest.length - 2) + 1); desc = `${lead}. ${rest}`; }
