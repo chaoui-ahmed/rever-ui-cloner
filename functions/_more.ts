@@ -19,7 +19,7 @@ async function getJson(url: string, ms = 8000, init: RequestInit = {}): Promise<
   return r.json();
 }
 /** Tries each URL in turn (free APIs rate-limit shared cloud IPs); caches successes briefly at the edge. */
-async function getJsonAny(urls: string[], ttl = 30, init: RequestInit = {}): Promise<any> {
+async function getJsonAny(urls: string[], ttl = 30, init: RequestInit = {}, timeoutMs = 6000): Promise<any> {
   const cache = (globalThis as any).caches?.default as Cache | undefined;
   const key = new Request(`https://cache.rever.internal/${encodeURIComponent(urls[0] + (init.body ? String(init.body) : ""))}`);
   const hit = await cache?.match(key).catch(() => undefined);
@@ -27,7 +27,7 @@ async function getJsonAny(urls: string[], ttl = 30, init: RequestInit = {}): Pro
   let last: unknown;
   for (const u of urls) {
     try {
-      const d = await getJson(u, 6000, init);
+      const d = await getJson(u, timeoutMs, init);
       await cache?.put(key, new Response(JSON.stringify(d), { headers: { "Cache-Control": `max-age=${ttl}`, "Content-Type": "application/json" } })).catch(() => {});
       return d;
     } catch (e) { last = e; }
@@ -296,7 +296,7 @@ export const MORE: Micro[] = [
       const cc = /^[a-z]{2}$/i.test(str(b.country)) ? str(b.country).toUpperCase() : null;
       const limit = Math.min(Math.max(Number(b.limit) || 10, 1), 30);
       const query = `${/\s/.test(q) ? `"${q.replace(/"/g, "")}"` : q}${lang ? ` sourcelang:${lang}` : ""}${cc ? ` sourcecountry:${cc}` : ""}`;
-      const d = await getJsonAny([`https://api.gdeltproject.org/api/v2/doc/doc?query=${encodeURIComponent(query)}&mode=artlist&format=json&maxrecords=${limit}&sort=datedesc&timespan=7d`], 300);
+      const d = await getJsonAny([`https://api.gdeltproject.org/api/v2/doc/doc?query=${encodeURIComponent(query)}&mode=artlist&format=json&maxrecords=${limit}&sort=datedesc&timespan=7d`], 300, {}, 20000);
       const ts = (t: string) => t ? `${t.slice(0, 4)}-${t.slice(4, 6)}-${t.slice(6, 8)}T${t.slice(9, 11)}:${t.slice(11, 13)}:${t.slice(13, 15)}Z` : null;
       const items = (d?.articles ?? []).map((a: any) => ({ title: a.title, source: a.domain, link: a.url, published: ts(a.seendate), language: a.language ?? null, country: a.sourcecountry ?? null, image: a.socialimage || null }));
       const source = "GDELT Project (last 7 days)";
