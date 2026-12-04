@@ -18,6 +18,23 @@ async function getJson(url: string, ms = 8000, init: RequestInit = {}): Promise<
   if (!r.ok) throw new UpstreamError(`${new URL(url).host} answered ${r.status}`);
   return r.json();
 }
+/** Tries each URL in turn (free APIs rate-limit shared cloud IPs); caches successes briefly at the edge. */
+async function getJsonAny(urls: string[], ttl = 30, init: RequestInit = {}): Promise<any> {
+  const cache = (globalThis as any).caches?.default as Cache | undefined;
+  const key = new Request(`https://cache.rever.internal/${encodeURIComponent(urls[0] + (init.body ? String(init.body) : ""))}`);
+  const hit = await cache?.match(key).catch(() => undefined);
+  if (hit) return hit.json();
+  let last: unknown;
+  for (const u of urls) {
+    try {
+      const d = await getJson(u, 6000, init);
+      await cache?.put(key, new Response(JSON.stringify(d), { headers: { "Cache-Control": `max-age=${ttl}`, "Content-Type": "application/json" } })).catch(() => {});
+      return d;
+    } catch (e) { last = e; }
+  }
+  throw last instanceof Error ? last : new UpstreamError("All sources failed");
+}
+
 async function getText(url: string, ms = 8000): Promise<string> {
   const r = await fetch(url, { headers: { "User-Agent": UA }, signal: AbortSignal.timeout(ms) }).catch((e) => { throw new UpstreamError(`${new URL(url).host} unreachable (${e.name})`); });
   if (!r.ok) throw new UpstreamError(`${new URL(url).host} answered ${r.status}`);
@@ -65,8 +82,8 @@ const placeProps = { location: { type: "string", description: "City or place nam
 async function spot(symbol: string, quote = "USD") {
   const pair = `${symbol.toUpperCase()}-${quote.toUpperCase()}`;
   const [sp, stats] = await Promise.all([
-    getJson(`https://api.coinbase.com/v2/prices/${pair}/spot`),
-    getJson(`https://api.exchange.coinbase.com/products/${pair}/stats`).catch(() => null),
+    getJsonAny([`https://api.coinbase.com/v2/prices/${pair}/spot`], 20),
+    getJsonAny([`https://api.exchange.coinbase.com/products/${pair}/stats`], 30).catch(() => null),
   ]);
   const price = Number(sp?.data?.amount);
   const open = stats ? Number(stats.open) : NaN;
@@ -78,17 +95,17 @@ async function spot(symbol: string, quote = "USD") {
   };
 }
 const GECKO_NET: Record<string, string> = { ethereum: "eth", eth: "eth", base: "base", bsc: "bsc", arbitrum: "arbitrum", polygon: "polygon_pos", optimism: "optimism", avalanche: "avax", solana: "solana", sol: "solana" };
-const RPC: Record<string, { url: string; native: string }> = {
-  ethereum: { url: "https://ethereum-rpc.publicnode.com", native: "ETH" },
-  base: { url: "https://mainnet.base.org", native: "ETH" },
-  arbitrum: { url: "https://arb1.arbitrum.io/rpc", native: "ETH" },
-  optimism: { url: "https://mainnet.optimism.io", native: "ETH" },
-  polygon: { url: "https://polygon-bor-rpc.publicnode.com", native: "POL" },
-  bsc: { url: "https://bsc-dataseed.bnbchain.org", native: "BNB" },
-  avalanche: { url: "https://api.avax.network/ext/bc/C/rpc", native: "AVAX" },
+const RPC: Record<string, { urls: string[]; native: string }> = {
+  ethereum: { native: "ETH", urls: ["https://ethereum-rpc.publicnode.com", "https://eth.llamarpc.com", "https://1rpc.io/eth", "https://eth.drpc.org", "https://cloudflare-eth.com"] },
+  base: { native: "ETH", urls: ["https://mainnet.base.org", "https://base-rpc.publicnode.com", "https://base.llamarpc.com", "https://1rpc.io/base", "https://base.drpc.org"] },
+  arbitrum: { native: "ETH", urls: ["https://arb1.arbitrum.io/rpc", "https://arbitrum-one-rpc.publicnode.com", "https://1rpc.io/arb", "https://arbitrum.drpc.org"] },
+  optimism: { native: "ETH", urls: ["https://mainnet.optimism.io", "https://optimism-rpc.publicnode.com", "https://1rpc.io/op", "https://optimism.drpc.org"] },
+  polygon: { native: "POL", urls: ["https://polygon-bor-rpc.publicnode.com", "https://polygon.llamarpc.com", "https://1rpc.io/matic", "https://polygon.drpc.org"] },
+  bsc: { native: "BNB", urls: ["https://bsc-dataseed.bnbchain.org", "https://bsc-rpc.publicnode.com", "https://1rpc.io/bnb", "https://bsc.drpc.org"] },
+  avalanche: { native: "AVAX", urls: ["https://api.avax.network/ext/bc/C/rpc", "https://avalanche-c-chain-rpc.publicnode.com", "https://1rpc.io/avax/c", "https://avax.drpc.org"] },
 };
-async function rpc(url: string, method: string, params: unknown[] = []) {
-  const d = await getJson(url, 6000, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ jsonrpc: "2.0", id: 1, method, params }) });
+async function rpc(urls: string[], method: string, params: unknown[] = []) {
+  const d = await getJsonAny(urls, 15, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ jsonrpc: "2.0", id: 1, method, params }) });
   if (d.error) throw new UpstreamError(d.error.message ?? "rpc error");
   return d.result;
 }
@@ -196,9 +213,14 @@ export const MORE: Micro[] = [
       if (str(b.symbol)) return spot(str(b.symbol), str(b.quote) || "USD");
       const net = GECKO_NET[str(b.chain).toLowerCase()];
       const addr = str(b.address);
-      const d = await getJson(`https://api.geckoterminal.com/api/v2/networks/${net}/tokens/${addr}`);
-      const a = d?.data?.attributes;
-      if (!a) throw new UpstreamError("Token not found");
+      let a: any = null;
+      try { a = (await getJsonAny([`https://api.geckoterminal.com/api/v2/networks/${net}/tokens/${addr}`], 30))?.data?.attributes; } catch { /* fall back */ }
+      if (!a) {
+        const dx = await getJsonAny([`https://api.dexscreener.com/latest/dex/tokens/${addr}`], 30);
+        const p = (dx?.pairs ?? []).filter((x: any) => x?.baseToken?.address?.toLowerCase() === addr.toLowerCase()).sort((x: any, y: any) => (y.liquidity?.usd ?? 0) - (x.liquidity?.usd ?? 0))[0];
+        if (!p) throw new UpstreamError("Token not found");
+        return { address: addr, chain: str(b.chain).toLowerCase(), name: p.baseToken.name, symbol: p.baseToken.symbol, priceUsd: p.priceUsd ? Number(p.priceUsd) : null, marketCapUsd: p.marketCap ?? null, fdvUsd: p.fdv ?? null, volume24hUsd: p.volume?.h24 ?? null, change24hPct: p.priceChange?.h24 ?? null, liquidityUsd: p.liquidity?.usd ?? null, source: "DexScreener" };
+      }
       return { address: addr, chain: str(b.chain).toLowerCase(), name: a.name, symbol: a.symbol, priceUsd: a.price_usd ? Number(a.price_usd) : null, marketCapUsd: a.market_cap_usd ? Number(a.market_cap_usd) : null, fdvUsd: a.fdv_usd ? Number(a.fdv_usd) : null, volume24hUsd: a.volume_usd?.h24 ? Number(a.volume_usd.h24) : null, source: "GeckoTerminal" };
     },
   }),
@@ -219,7 +241,7 @@ export const MORE: Micro[] = [
       await Promise.all(natives.map(async (n) => { try { prices[n] = (await spot(n === "POL" ? "POL" : n)).price; } catch { /* no price */ } }));
       const res = await Promise.all(chains.map(async (ch) => {
         try {
-          const wei = parseInt(await rpc(RPC[ch].url, "eth_gasPrice"), 16);
+          const wei = parseInt(await rpc(RPC[ch].urls, "eth_gasPrice"), 16);
           const gwei = wei / 1e9;
           const np = prices[RPC[ch].native];
           return { chain: ch, gasPriceGwei: Math.round(gwei * 10000) / 10000, nativeToken: RPC[ch].native, nativePriceUsd: np ?? null, transferCostUsd: np ? Math.round(((21000 * wei) / 1e18) * np * 1e6) / 1e6 : null };
@@ -391,8 +413,20 @@ export const MORE: Micro[] = [
     outputExample: { ip: "8.8.8.8", country: "United States", countryCode: "US", region: "California", city: "Mountain View", latitude: 37.39, longitude: -122.08, timezone: "America/Los_Angeles", isp: "Google LLC", asn: 15169 },
     validate: (b) => { const ip = str(b.ip); return /^(\d{1,3}\.){3}\d{1,3}$/.test(ip) || /^[0-9a-f:]+$/i.test(ip) && ip.includes(":") ? { ok: ip } : { error: 'Pass "ip" (IPv4 or IPv6)' }; },
     run: async (_e, ip) => {
-      const d = await getJson(`https://ipwho.is/${encodeURIComponent(ip)}`);
-      if (d.success === false) throw new UpstreamError(d.message ?? "lookup failed");
+      const e = encodeURIComponent(ip);
+      let d: any = null;
+      try { d = await getJson(`https://ipwho.is/${e}`, 5000); if (d?.success === false) d = null; } catch { /* next */ }
+      if (!d) {
+        try {
+          const x = await getJson(`https://ipinfo.io/${e}/json`, 5000);
+          const [lat, lon] = String(x.loc ?? ",").split(",").map(Number);
+          const asn = Number(String(x.org ?? "").match(/^AS(\d+)/)?.[1]) || null;
+          return { ip, type: ip.includes(":") ? "IPv6" : "IPv4", country: null, countryCode: x.country ?? null, region: x.region ?? null, city: x.city ?? null, latitude: lat || null, longitude: lon || null, timezone: x.timezone ?? null, isp: String(x.org ?? "").replace(/^AS\d+\s*/, "") || null, org: x.org ?? null, asn, source: "ipinfo.io" };
+        } catch { /* next */ }
+        const y = await getJson(`https://ipapi.co/${e}/json/`, 5000);
+        if (y.error) throw new UpstreamError(y.reason ?? "lookup failed");
+        return { ip, type: y.version ?? null, country: y.country_name ?? null, countryCode: y.country_code ?? null, region: y.region ?? null, city: y.city ?? null, latitude: y.latitude ?? null, longitude: y.longitude ?? null, timezone: y.timezone ?? null, isp: y.org ?? null, org: y.org ?? null, asn: Number(String(y.asn ?? "").replace("AS", "")) || null, source: "ipapi.co" };
+      }
       return { ip, type: d.type ?? null, country: d.country ?? null, countryCode: d.country_code ?? null, region: d.region ?? null, city: d.city ?? null, latitude: d.latitude ?? null, longitude: d.longitude ?? null, timezone: d.timezone?.id ?? null, isp: d.connection?.isp ?? null, org: d.connection?.org ?? null, asn: d.connection?.asn ?? null, source: "ipwho.is" };
     },
   }),
