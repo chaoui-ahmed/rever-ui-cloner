@@ -404,17 +404,28 @@ export const GAPS: Micro[] = [
     outputExample: { domain: "stripe.com", current: { issuer: "DigiCert Inc", notBefore: "2026-09-01", notAfter: "2027-09-30", daysLeft: 300, names: ["stripe.com", "www.stripe.com"] }, issuedLast90Days: 12, subdomains: ["api.stripe.com", "dashboard.stripe.com"] },
     validate: (b) => { const d = str(b.domain || b.url).toLowerCase().replace(/^https?:\/\//, "").replace(/\/.*$/, ""); return /^([a-z0-9-]{1,63}\.)+[a-z]{2,24}$/.test(d) ? { ok: d } : { error: 'Pass "domain" like example.com' }; },
     run: async (_e, d) => {
-      const list: any[] = await getJsonAny([`https://crt.sh/?q=${encodeURIComponent(d)}&output=json&exclude=expired`, `https://crt.sh/?q=${encodeURIComponent(d)}&output=json`], 3600, {}, 25000);
-      if (!Array.isArray(list) || !list.length) throw new UpstreamError(`No certificates found for ${d} (not charged)`);
       const now = Date.now();
-      const valid = list.filter((c) => Date.parse(c.not_after) > now && Date.parse(c.not_before) <= now && (c.common_name === d || c.common_name === `*.${d}` || String(c.name_value).split("\n").includes(d)));
-      const cur = [...valid].sort((a, z) => Date.parse(z.not_before) - Date.parse(a.not_before))[0] ?? [...list].sort((a, z) => Date.parse(z.not_before) - Date.parse(a.not_before))[0];
-      const subs = [...new Set(list.flatMap((c) => String(c.name_value).split("\n")).map((n) => n.toLowerCase().replace(/^\*\./, "")).filter((n) => n.endsWith(`.${d}`)))].sort().slice(0, 200);
+      type Cert = { names: string[]; issuer: string; notBefore: string; notAfter: string; serial?: string };
+      let certs: Cert[] = [];
+      let source = "Cert Spotter (Certificate Transparency)";
+      try {
+        const cs: any[] = await getJsonAny([`https://api.certspotter.com/v1/issuances?domain=${encodeURIComponent(d)}&include_subdomains=true&expand=dns_names&expand=issuer`], 3600, {}, 15000);
+        certs = cs.map((c) => ({ names: c.dns_names ?? [], issuer: c.issuer?.friendly_name ?? c.issuer?.name ?? "unknown", notBefore: c.not_before, notAfter: c.not_after, serial: c.cert_sha256 }));
+      } catch {
+        const list: any[] = await getJsonAny([`https://crt.sh/?q=${encodeURIComponent(d)}&output=json`], 3600, {}, 25000);
+        certs = list.map((c) => ({ names: String(c.name_value).split("\n"), issuer: String(c.issuer_name).match(/O=([^,]+)/)?.[1] ?? c.issuer_name, notBefore: c.not_before, notAfter: c.not_after, serial: c.serial_number }));
+        source = "crt.sh (Certificate Transparency)";
+      }
+      if (!certs.length) throw new UpstreamError(`No certificates found for ${d} (not charged)`);
+      const covers = (c: Cert) => c.names.some((n) => n === d || n === `*.${d}`);
+      const valid = certs.filter((c) => Date.parse(c.notAfter) > now && Date.parse(c.notBefore) <= now && covers(c));
+      const cur = [...valid].sort((a, z) => Date.parse(z.notBefore) - Date.parse(a.notBefore))[0] ?? [...certs].sort((a, z) => Date.parse(z.notBefore) - Date.parse(a.notBefore))[0];
+      const subs = [...new Set(certs.flatMap((c) => c.names).map((n) => n.toLowerCase().replace(/^\*\./, "")).filter((n) => n.endsWith(`.${d}`)))].sort().slice(0, 200);
       return {
         domain: d,
-        current: cur ? { issuer: String(cur.issuer_name).match(/O=([^,]+)/)?.[1] ?? cur.issuer_name, commonName: cur.common_name, notBefore: String(cur.not_before).slice(0, 10), notAfter: String(cur.not_after).slice(0, 10), daysLeft: Math.floor((Date.parse(cur.not_after) - now) / 86_400_000), names: String(cur.name_value).split("\n").slice(0, 30), serial: cur.serial_number } : null,
-        validCertificates: valid.length, issuedLast90Days: list.filter((c) => now - Date.parse(c.entry_timestamp ?? c.not_before) < 90 * 86_400_000).length,
-        subdomains: subs, subdomainCount: subs.length, source: "crt.sh (Certificate Transparency)",
+        current: cur ? { issuer: cur.issuer, notBefore: String(cur.notBefore).slice(0, 10), notAfter: String(cur.notAfter).slice(0, 10), daysLeft: Math.floor((Date.parse(cur.notAfter) - now) / 86_400_000), names: cur.names.slice(0, 30), expiringSoon: Date.parse(cur.notAfter) - now < 14 * 86_400_000 } : null,
+        validCertificates: valid.length, issuedLast90Days: certs.filter((c) => now - Date.parse(c.notBefore) < 90 * 86_400_000).length,
+        issuers: [...new Set(certs.map((c) => c.issuer))].slice(0, 6), subdomains: subs, subdomainCount: subs.length, source,
       };
     },
   }),
