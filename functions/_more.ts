@@ -105,9 +105,15 @@ const RPC: Record<string, { urls: string[]; native: string }> = {
   avalanche: { native: "AVAX", urls: ["https://api.avax.network/ext/bc/C/rpc", "https://avalanche-c-chain-rpc.publicnode.com", "https://1rpc.io/avax/c", "https://avax.drpc.org"] },
 };
 async function rpc(urls: string[], method: string, params: unknown[] = []) {
-  const d = await getJsonAny(urls, 15, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ jsonrpc: "2.0", id: 1, method, params }) });
-  if (d.error) throw new UpstreamError(d.error.message ?? "rpc error");
-  return d.result;
+  let last = "no RPC answered";
+  for (const u of urls) {
+    try {
+      const d = await getJson(u, 5000, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ jsonrpc: "2.0", id: 1, method, params }) });
+      if (d?.result !== undefined && d.result !== null) return d.result;
+      last = d?.error?.message ?? "empty result";
+    } catch (e) { last = (e as Error).message; }
+  }
+  throw new UpstreamError(last);
 }
 
 // ---------- services ----------
