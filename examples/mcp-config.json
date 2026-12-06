@@ -1,0 +1,5 @@
+{
+  "mcpServers": {
+    "rever": { "type": "http", "url": "https://www.aypiai.online/mcp" }
+  }
+}
