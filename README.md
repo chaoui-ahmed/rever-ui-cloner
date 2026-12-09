@@ -1,6 +1,7 @@
 # Rever
 
 [![Live](https://img.shields.io/badge/Live-aypiai.online-green?style=for-the-badge)](https://www.aypiai.online)
+[![Rever on x402-list](https://x402-list.com/badge/rever.svg)](https://x402-list.com/services/rever?utm_source=badge&utm_medium=referral&utm_campaign=embed) [![Rever uptime on x402-list](https://x402-list.com/badge/rever.svg?data=uptime)](https://x402-list.com/services/rever?utm_source=badge&utm_medium=referral&utm_campaign=embed)
 
 Paste a website URL, get a detailed prompt to recreate its UI with an AI code generator (Lovable, v0, Bolt, Claude, Cursor).
 
