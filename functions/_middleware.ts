@@ -18,7 +18,10 @@ export const onRequest: PagesFunction<Env> = async ({ request, env, next, waitUn
   }
   const ua = request.headers.get("User-Agent") ?? "";
   const match = ua.match(BOT_PATTERN) ?? (isApi && request.method !== "OPTIONS" ? ([ua, request.headers.get("mcp-protocol-version") ? "mcp-client" : "api-client"] as unknown as RegExpMatchArray) : null);
-  if (match && env.DB) {
+  // D1 free plan allows 100k rows written/day (each insert = 2 rows with the index). Most traffic is
+  // monitors probing paid endpoints and getting 402, so those are sampled 1 in 10 (stats scale them back).
+  const sampledOut = response.status === 402 && Math.random() >= 0.1;
+  if (match && env.DB && !sampledOut) {
     const url = new URL(request.url);
     waitUntil(
       env.DB.prepare("INSERT INTO bot_visits (bot, path, status, user_agent) VALUES (?, ?, ?, ?)")

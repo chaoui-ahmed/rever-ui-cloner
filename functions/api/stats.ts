@@ -23,6 +23,7 @@ export const onRequestGet: PagesFunction<Env> = async ({ request, env }) => {
   if (hit) return hit;
   const res = json({
     days,
+    note: "Since 2026-12-12, rows with status 402 are logged 1 in 10: multiply 402 counts by 10.",
     botVisitsByDay: await q(env, "SELECT date(created_at) d, COUNT(*) n FROM bot_visits WHERE created_at >= datetime('now', ?) GROUP BY d ORDER BY d", since),
     botVisitsByBot: await q(env, "SELECT bot, COUNT(*) n FROM bot_visits WHERE created_at >= datetime('now', ?) GROUP BY bot ORDER BY n DESC LIMIT 40", since),
     topPaths: await q(env, "SELECT path, COUNT(*) n FROM bot_visits WHERE created_at >= datetime('now', ?) GROUP BY path ORDER BY n DESC LIMIT 40", since),
